@@ -10,7 +10,8 @@
     'company': '',
     'website': "",
     'depends': [
-        'account_payment'
+        'account_payment',
+        'account'
     ],
     'data': [
         
