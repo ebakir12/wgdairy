@@ -42,7 +42,7 @@ class PaymentTransaction(models.Model):
             **extra_create_values,
         }
         _logger.info('-----Payment Values: %s \nExtra Value: %s', payment_values, 'No Values Here')
-        _logger.info('-----Invoice_line_ids: %s', self.invoice_line_ids)
+        #_logger.info('-----Invoice_line_ids: %s', self.invoice_line_ids)
         _logger.warning('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         _logger.error('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         _logger.exception('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
