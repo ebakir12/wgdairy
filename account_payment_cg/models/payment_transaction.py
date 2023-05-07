@@ -20,6 +20,7 @@ class PaymentTransaction(models.Model):
         :return: The created payment
         :rtype: recordset of `account.payment`
         """
+        _logger.info('-----Create Payments')
         self.ensure_one()
 
         payment_method_line = self.provider_id.journal_id.inbound_payment_method_line_ids\
