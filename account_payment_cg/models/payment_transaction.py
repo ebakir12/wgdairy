@@ -22,8 +22,10 @@ class PaymentTransaction(models.Model):
         """
         _logger.info('-----Create Payments')
         self.ensure_one()
+        _logger.info('-----Ensure One')
 
         payment_method_line = self.provider_id.journal_id.inbound_payment_method_line_ids.filtered(lambda l: l.code == self.provider_code)
+        _logger.info('-----Payment Method line: %s', payment_method_line)
         payment_values = {
             'amount': abs(self.amount),  # A tx may have a negative amount, but a payment must >= 0
             'payment_type': 'inbound' if self.amount > 0 else 'outbound',
