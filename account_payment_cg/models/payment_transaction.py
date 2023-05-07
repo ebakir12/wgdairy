@@ -40,7 +40,7 @@ class PaymentTransaction(models.Model):
             'ref': f'{self.reference} - {self.partner_id.name} - {self.provider_reference or ""}',
             **extra_create_values,
         }
-        _logger.info('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
+        _logger.info('-----Payment Values: %s \nExtra Value: %s', payment_values, 'No Values Here')
         _logger.warning('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         _logger.error('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         _logger.exception('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
