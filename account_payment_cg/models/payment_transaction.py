@@ -40,6 +40,7 @@ class PaymentTransaction(models.Model):
         }
         _logger.info('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         _logger.warning('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
+        _logger.error('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         payment = self.env['account.payment'].create(payment_values) 
         payment.action_post()
 
