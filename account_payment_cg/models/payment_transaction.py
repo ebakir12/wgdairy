@@ -37,10 +37,12 @@ class PaymentTransaction(models.Model):
             'payment_method_line_id': payment_method_line.id,
             'payment_token_id': self.token_id.id,
             'payment_transaction_id': self.id,
+            'writeoff_account_id': self.env['account.account'].browse("you id").id
             'ref': f'{self.reference} - {self.partner_id.name} - {self.provider_reference or ""}',
             **extra_create_values,
         }
         _logger.info('-----Payment Values: %s \nExtra Value: %s', payment_values, 'No Values Here')
+        _logger.info('-----Invoice_line_ids: %s', self.invoice_line_ids)
         _logger.warning('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         _logger.error('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
         _logger.exception('-----Payment Values: %s \nExtra Value: %s', payment_values, **extra_create_values)
