@@ -12,14 +12,18 @@
     'depends': [
         'base',
         'sale_management',
+        'sale',
         'purchase',
+        'account',
     ],
     'data': [
+        'security/groups.xml',
         'views/sale_order.xml',
         'views/purchase_order.xml',
+        'views/account_move.xml',
     ],
     'demo': [
-         # 'demo/',
+        # 'demo/',
     ],
     'installable': True,
     'application': True,
