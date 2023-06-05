@@ -65,7 +65,7 @@ class AccountMove(models.Model):
         account_move_obj = self.search([])
         invoice_ids = account_move_obj.filtered(lambda inv: inv.state == 'posted' and inv.payment_state == 'not_paid' and inv.penalty and inv.invoice_date_due and not inv.is_penalty)
         penalty_ids = account_move_obj.filtered(lambda inv: inv.is_penalty)
-        _logger.info('-----Existing Invoices: {0}'.format(invoice_ids))
+        _logger.info('-----Existing Invoices: %s', invoice_ids)
         if invoice_ids:
             for invoice_id in invoice_ids:
                 invoice_dict = {}
@@ -74,6 +74,7 @@ class AccountMove(models.Model):
                 while invoice_id.invoice_date_due_after_month < today_date:
                     if not self._penalty_exist(recs=penalty_ids, date=invoice_id.invoice_date_due_after_month, invoice=invoice_id):
                         if invoice_id.penalty == 'fixed':
+                            _logger.info('-----Penalty Amount: %s', invoice_id.fixed_amount)
                             invoice_dict = {
                                 'partner_id': invoice_id.partner_id.id,
                                 'invoice_date': invoice_id.invoice_date_due_after_month,
@@ -89,6 +90,7 @@ class AccountMove(models.Model):
                             }
                         if invoice_id.penalty == 'penalty_percentage':
                             penalty_cal_percentage = (invoice_id.amount_residual * invoice_id.percentage_of_penalty) / 100
+                            _logger.info('-----Penalty Amount: %s', penalty_cal_percentage)
                             invoice_dict = {
                                 'partner_id': invoice_id.partner_id.id,
                                 'invoice_date': invoice_id.invoice_date_due_after_month,
@@ -102,9 +104,11 @@ class AccountMove(models.Model):
                                     'name': 'Penalty',
                                 })],
                             }
-                        if invoice_dict:
-                            _logger.info('-----Create Penalty Invoice: {0}'.format(invoice_dict))
+                        if invoice_dict:                            
+                            _logger.info('-----Create Penalty Invoice: %s', invoice_dict)
                             invoice = self.create(invoice_dict)
+                    else:
+                        _logger.info('-----Penalty Invoice already exists')
                     months_diff = self._get_months_diff(d1=invoice_id.invoice_date_due_after_month, d2=invoice_id.invoice_date_due)
                     invoice_id.invoice_date_due_after_month = invoice_id.invoice_date_due + relativedelta(months=months_diff + 1)
 
