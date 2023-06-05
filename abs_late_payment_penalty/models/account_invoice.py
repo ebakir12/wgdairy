@@ -67,7 +67,9 @@ class AccountMove(models.Model):
         penalty_ids = account_move_obj.filtered(lambda inv: inv.is_penalty)
         _logger.info('-----Existing Invoices: %s', invoice_ids)
         if invoice_ids:
+            batch_count = 0
             for invoice_id in invoice_ids:
+                batch_count += 1
                 invoice_dict = {}
                 if not invoice_id.invoice_date_due_after_month:
                     invoice_id.invoice_date_due_after_month = invoice_id.invoice_date_due
@@ -111,6 +113,11 @@ class AccountMove(models.Model):
                         _logger.info('-----Penalty Invoice already exists')
                     months_diff = self._get_months_diff(d1=invoice_id.invoice_date_due_after_month, d2=invoice_id.invoice_date_due)
                     invoice_id.invoice_date_due_after_month = invoice_id.invoice_date_due + relativedelta(months=months_diff + 1)
+                #Commit after 200 records    
+                if batch_count % 200 == 0:
+                    self.env.cr.commit()
+            #final commit        
+            self.env.cr.commit()
 
     def _penalty_exist(self, date, recs, invoice):
         if recs and date and any(recs.filtered(lambda inv: inv.penalty_source_invoice_id == invoice and inv.invoice_date_due.year == date.year and inv.invoice_date_due.month == date.month)):
