@@ -21,7 +21,9 @@
 from odoo import api, fields, models, _
 from datetime import date, datetime
 from dateutil.relativedelta import relativedelta
+import logging
 
+_logger = logging.getLogger(__name__)
 
 # inherit AccountMove class.
 class AccountMove(models.Model):
@@ -63,6 +65,7 @@ class AccountMove(models.Model):
         account_move_obj = self.search([])
         invoice_ids = account_move_obj.filtered(lambda inv: inv.state == 'posted' and inv.payment_state == 'not_paid' and inv.penalty and inv.invoice_date_due and not inv.is_penalty)
         penalty_ids = account_move_obj.filtered(lambda inv: inv.is_penalty)
+        _logger.info('-----Existing Invoices: {0}'.format(invoice_ids))
         if invoice_ids:
             for invoice_id in invoice_ids:
                 invoice_dict = {}
@@ -100,6 +103,7 @@ class AccountMove(models.Model):
                                 })],
                             }
                         if invoice_dict:
+                            _logger.info('-----Create Penalty Invoice: {0}'.format(invoice_dict))
                             invoice = self.create(invoice_dict)
                     months_diff = self._get_months_diff(d1=invoice_id.invoice_date_due_after_month, d2=invoice_id.invoice_date_due)
                     invoice_id.invoice_date_due_after_month = invoice_id.invoice_date_due + relativedelta(months=months_diff + 1)
