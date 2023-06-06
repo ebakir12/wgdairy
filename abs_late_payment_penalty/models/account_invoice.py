@@ -70,6 +70,7 @@ class AccountMove(models.Model):
             batch_count = 0
             for invoice_id in invoice_ids:
                 invoice_line_name = 'Late Payment Penalty for ' + invoice_id.name
+                invoice_penalty = invoice_idinvoice_payment_term_id.penalty_type_id.penalty
                 batch_count += 1
                 invoice_dict = {}
                 if not invoice_id.invoice_date_due_after_month:
@@ -93,7 +94,7 @@ class AccountMove(models.Model):
                             }
                         if invoice_id.penalty == 'penalty_percentage':
                             penalty_cal_percentage = (invoice_id.amount_residual * invoice_id.percentage_of_penalty) / 100
-                            penalty_cal_percentage = penalty_cal_percentage if penalty_cal_percentage >= invoice_id.penalty.min_percentage_penalty else invoice_id.penalty.min_percentage_penalty
+                            penalty_cal_percentage = penalty_cal_percentage if penalty_cal_percentage >= invoice_penalty.min_percentage_penalty else invoice_penalty.min_percentage_penalty
                             _logger.info('-----Penalty Amount: %s', penalty_cal_percentage)
                             invoice_dict = {
                                 'partner_id': invoice_id.partner_id.id,
