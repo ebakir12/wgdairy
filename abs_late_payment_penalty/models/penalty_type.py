@@ -12,6 +12,7 @@ class PenaltyType(models.Model):
                                      domain="[('parent','=',True),('id','!=',id)]")
     fixed_amount = fields.Float("Penalty Amount", default=0.0, required=1)
     percentage_of_penalty = fields.Float("Penalty Percentage", digits='Account', default=0.0)
+    min_percentage_penalty = fields.Float("Minimum Penalty Amount", default=0.0)
     parent = fields.Boolean('Parent')
     penalty = fields.Selection([('fixed', 'Penalty Amount'),
                                 ('penalty_percentage', 'Penalty Percentage')
