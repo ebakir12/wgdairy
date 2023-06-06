@@ -69,12 +69,13 @@ class AccountMove(models.Model):
         if invoice_ids:
             batch_count = 0
             for invoice_id in invoice_ids:
+                invoice_line_name = 'Late Payment Penalty for ' + invoice_id.name
                 batch_count += 1
                 invoice_dict = {}
                 if not invoice_id.invoice_date_due_after_month:
                     invoice_id.invoice_date_due_after_month = invoice_id.invoice_date_due
                 while invoice_id.invoice_date_due_after_month < today_date:
-                    if not self._penalty_exist(recs=penalty_ids, date=invoice_id.invoice_date_due_after_month, invoice=invoice_id):
+                    if not self._penalty_exist(recs=penalty_ids, date=invoice_id.invoice_date_due_after_month, invoice=invoice_id):                        
                         if invoice_id.penalty == 'fixed':
                             _logger.info('-----Penalty Amount: %s', invoice_id.fixed_amount)
                             invoice_dict = {
@@ -87,7 +88,7 @@ class AccountMove(models.Model):
                                     'product_id': product.id,
                                     'price_unit': invoice_id.fixed_amount,
                                     'account_id': inc_acc.id,
-                                    'name': 'Penalty',
+                                    'name': invoice_line_name,
                                 })],
                             }
                         if invoice_id.penalty == 'penalty_percentage':
@@ -104,7 +105,7 @@ class AccountMove(models.Model):
                                     'product_id': product.id,
                                     'price_unit': penalty_cal_percentage,
                                     'account_id': inc_acc.id,
-                                    'name': 'Penalty',
+                                    'name': invoice_line_name,
                                 })],
                             }
                         if invoice_dict:                            
