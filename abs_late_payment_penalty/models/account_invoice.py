@@ -70,7 +70,7 @@ class AccountMove(models.Model):
             batch_count = 0
             for invoice_id in invoice_ids:
                 invoice_line_name = 'Late Payment Penalty for ' + invoice_id.name
-                invoice_penalty = invoice_idinvoice_payment_term_id.penalty_type_id.penalty
+                invoice_penalty = invoice_id.invoice_payment_term_id.penalty_type_id.penalty
                 batch_count += 1
                 invoice_dict = {}
                 if not invoice_id.invoice_date_due_after_month:
