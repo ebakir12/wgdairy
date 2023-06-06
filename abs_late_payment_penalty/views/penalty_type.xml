@@ -20,6 +20,7 @@
                             <label for="percentage_of_penalty" string="%%"
                                    attrs="{'invisible': [('penalty', '!=', 'penalty_percentage')]}" class="oe_inline"/>
                         </div>
+                        <field name="min_percentage_penalty" attrs="{'invisible': [('penalty', '!=', 'penalty_percentage')]}"/>
                         <field name="penalty_parent" invisible="0"/>
                         <field name="parent" invisible="0"/>
                     </group>
