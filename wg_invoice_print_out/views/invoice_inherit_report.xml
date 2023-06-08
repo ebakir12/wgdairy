@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="invoice_document_report_inherit" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[1]" position="replace">
+            <table align="left" style="padding-top:6.51cm;" width="520cm"
+                   height="160cm">
+                <t t-if="o.partner_id">
+                    <div class="box"
+                         style="width:9.2cm;height:2.5cm;position:absolute;margin-top:0.9cm;margin-left:2.23cm;">
+                        <address class="mb-0" t-field="o.partner_id"
+                                 t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                    </div>
+                </t>
+            </table>
+            <div style="padding-top:115px"/>
+        </xpath>
+    </template>
+</odoo>
