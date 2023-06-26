@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+	<data>
+		<record id="group_no_create_bill" model="res.groups">
+	        <field name="name">Group No Create Bill</field>
+    	</record>
+	</data>
+</odoo>
