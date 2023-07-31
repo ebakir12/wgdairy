@@ -1,0 +1,19 @@
+<odoo>
+    <data>
+        <template id="followup_filter_info_template_inherit"
+                  inherit_id="account_followup.followup_filter_info_template">
+            <xpath expr="//div/div[1]" position="replace">
+                <table align="left" style="padding-top:6.51cm;" width="520cm"
+                       height="160cm">
+                    <div class="box"
+                         style="width:9.2cm;height:2.5cm;position:absolute;margin-top:0.9cm;margin-left:2.23cm;">
+                        <address t-field="partner_addr.self"
+                                 t-options='{"widget": "contact", "fields": contact_widget_fields, "no_marker": True}'/>
+                        <span t-field="partner_addr.vat"/>
+                    </div>
+                </table>
+                <div style="padding-top:130px"/>
+            </xpath>
+        </template>
+    </data>
+</odoo>
