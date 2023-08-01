@@ -20,9 +20,6 @@ class ResPartner(models.Model):
         return res
 
     def _get_invoices_to_print(self, options):
-        self.ensure_one()
-        if not options:
-             options = {}
         invoices_to_print = self._get_included_unreconciled_aml_ids().move_id.filtered(
             lambda l: l.is_invoice(include_receipts=True))
         return invoices_to_print
