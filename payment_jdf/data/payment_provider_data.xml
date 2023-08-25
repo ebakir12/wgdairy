@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="payment_provider_jdf" model="payment.provider">
+        <field name="name">John Deere Financial</field>
+        <field name="display_as">Card (powered by John Deere Financial)</field>
+        <field name="image_128"
+               type="base64"
+               file="payment_jdf/static/src/img/jdf_icon.png"/>
+        <field name="module_id" ref="base.module_payment_jdf"/>
+        <field name="code">jdf</field>
+    </record>
+
+    <record id="ir_sequence_account_payment_jdf" model="ir.sequence">
+        <field name="name">Account Payment JDF</field>
+        <field name="code">account.payment.jdf</field>
+        <field name="prefix">PAYMENT-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>
