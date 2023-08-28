@@ -21,7 +21,9 @@
 from odoo import api, fields, models, _
 from datetime import date, datetime
 from dateutil.relativedelta import relativedelta
+import logging
 
+_logger = logging.getLogger(__name__)
 
 # inherit AccountMove class.
 class AccountMove(models.Model):
@@ -63,14 +65,20 @@ class AccountMove(models.Model):
         account_move_obj = self.search([])
         invoice_ids = account_move_obj.filtered(lambda inv: inv.state == 'posted' and inv.payment_state == 'not_paid' and inv.penalty and inv.invoice_date_due and not inv.is_penalty)
         penalty_ids = account_move_obj.filtered(lambda inv: inv.is_penalty)
+        _logger.info('-----Existing Invoices: %s', invoice_ids)
         if invoice_ids:
+            batch_count = 0
             for invoice_id in invoice_ids:
+                invoice_line_name = 'Late Payment Penalty for ' + invoice_id.name
+                invoice_penalty = invoice_id.invoice_payment_term_id.penalty_type_id
+                batch_count += 1
                 invoice_dict = {}
                 if not invoice_id.invoice_date_due_after_month:
                     invoice_id.invoice_date_due_after_month = invoice_id.invoice_date_due
                 while invoice_id.invoice_date_due_after_month < today_date:
-                    if not self._penalty_exist(recs=penalty_ids, date=invoice_id.invoice_date_due_after_month, invoice=invoice_id):
+                    if not self._penalty_exist(recs=penalty_ids, date=invoice_id.invoice_date_due_after_month, invoice=invoice_id):                        
                         if invoice_id.penalty == 'fixed':
+                            _logger.info('-----Penalty Amount: %s', invoice_id.fixed_amount)
                             invoice_dict = {
                                 'partner_id': invoice_id.partner_id.id,
                                 'invoice_date': invoice_id.invoice_date_due_after_month,
@@ -81,11 +89,13 @@ class AccountMove(models.Model):
                                     'product_id': product.id,
                                     'price_unit': invoice_id.fixed_amount,
                                     'account_id': inc_acc.id,
-                                    'name': 'Penalty',
+                                    'name': invoice_line_name,
                                 })],
                             }
                         if invoice_id.penalty == 'penalty_percentage':
                             penalty_cal_percentage = (invoice_id.amount_residual * invoice_id.percentage_of_penalty) / 100
+                            penalty_cal_percentage = penalty_cal_percentage if penalty_cal_percentage >= invoice_penalty.min_percentage_penalty else invoice_penalty.min_percentage_penalty
+                            _logger.info('-----Penalty Amount: %s', penalty_cal_percentage)
                             invoice_dict = {
                                 'partner_id': invoice_id.partner_id.id,
                                 'invoice_date': invoice_id.invoice_date_due_after_month,
@@ -96,13 +106,21 @@ class AccountMove(models.Model):
                                     'product_id': product.id,
                                     'price_unit': penalty_cal_percentage,
                                     'account_id': inc_acc.id,
-                                    'name': 'Penalty',
+                                    'name': invoice_line_name,
                                 })],
                             }
-                        if invoice_dict:
+                        if invoice_dict:                            
+                            _logger.info('-----Create Penalty Invoice: %s', invoice_dict)
                             invoice = self.create(invoice_dict)
+                    else:
+                        _logger.info('-----Penalty Invoice already exists')
                     months_diff = self._get_months_diff(d1=invoice_id.invoice_date_due_after_month, d2=invoice_id.invoice_date_due)
                     invoice_id.invoice_date_due_after_month = invoice_id.invoice_date_due + relativedelta(months=months_diff + 1)
+                #Commit after 200 records    
+                if batch_count % 200 == 0:
+                    self.env.cr.commit()
+            #final commit        
+            self.env.cr.commit()
 
     def _penalty_exist(self, date, recs, invoice):
         if recs and date and any(recs.filtered(lambda inv: inv.penalty_source_invoice_id == invoice and inv.invoice_date_due.year == date.year and inv.invoice_date_due.month == date.month)):

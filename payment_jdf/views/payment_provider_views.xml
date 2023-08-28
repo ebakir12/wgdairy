@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">John Deere Financial Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group attrs="{'invisible': [('code', '!=', 'jdf')]}" name="jdf_credentials">
+                    <field name="terminal_id" attrs="{'required':[('code', '=', 'jdf'), ('state', '!=', 'disabled')]}"/>
+                    <field name="merchant_number" attrs="{'required':[('code', '=', 'jdf'), ('state', '!=', 'disabled')]}" password="True"/>
+                    <field name="request_url" attrs="{'required':[('code', '=', 'jdf'), ('state', '!=', 'disabled')]}"/> 
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_inherit_payment_inherited_jdf" model="ir.ui.view">
+        <field name="name">account.payment.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account_payment.view_account_payment_form_inherit_payment" />
+        <field name="arch" type="xml">
+            <field name="payment_token_id" position="after">
+                <field name="dbc_id" attrs="{'invisible': [('payment_method_code', '!=', 'jdf')]}"/>
+                <field name="payment_method_code" invisible="1"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>
