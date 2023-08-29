@@ -32,7 +32,7 @@ class AccountPaymentRegister(models.TransientModel):
     mobile = fields.Char(string="Mobile Number")
     card_type = fields.Selection([('Farm Plan', 'Farm Plan')], string='Card Type', readonly=True, copy=False)
     cpn = fields.Char('CPN', default="00249", copy=False, help="Credit Plan Number")
-    dbc_id = fields.Many2one('payment.jdf.dbc', default=lambda self: self.env.ref('payment_jdf.payment_jdf_dbc_purchase'), string='DBC', copy=False, help="Descriptive Billing Code")
+    dbc_id = fields.Many2one('payment.jdf.dbc', default=lambda self: self.env.ref('payment_jdf.payment_jdf_dbc_purchase', raise_if_not_found=False), string='DBC', copy=False, help="Descriptive Billing Code")
     save_token = fields.Boolean('Save Payment Details', copy=False, help="Save Payment Details For Later Used")
 
     @api.onchange('journal_id', 'payment_method_line_id')

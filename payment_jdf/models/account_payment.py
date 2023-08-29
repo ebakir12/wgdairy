@@ -53,7 +53,7 @@ class AccountPayment(models.Model):
     mobile = fields.Char(string="Mobile Number")
     cpn = fields.Char('CPN', copy=False, help="Credit Plan Number")
     authorization_number = fields.Char('Authorization Number', copy=False, help="Authorization Number")
-    dbc_id = fields.Many2one('payment.jdf.dbc', default=lambda self: self.env.ref('payment_jdf.payment_jdf_dbc_payment'), string='DBC', copy=False, help="Descriptive Billing Code")
+    dbc_id = fields.Many2one('payment.jdf.dbc', default=lambda self: self.env.ref('payment_jdf.payment_jdf_dbc_payment', raise_if_not_found=False), string='DBC', copy=False, help="Descriptive Billing Code")
     save_token = fields.Boolean('Save Payment Details', copy=False, help="Save Payment Details For Later Used")
 
     def _create_transaction(self, trans_id, invoice_id=False, provider=False):
