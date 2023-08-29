@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <search string="DBC (JDF) Search">
                 <field name="name"/>
+                <field name="description"/>
             </search>
         </field>
     </record>
@@ -18,6 +19,7 @@
         <field name="arch" type="xml">
             <tree string="DBC" editable='bottom'>
                 <field name="name" />
+                <field name="description" />
             </tree>
         </field>
     </record>
@@ -32,6 +34,7 @@
                     <group>
                         <group>
                             <field name="name" />
+                            <field name="description" />
                         </group>
                         <group>
                         </group>
