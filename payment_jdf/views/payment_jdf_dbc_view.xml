@@ -16,7 +16,7 @@
         <field name="name">payment.jdf.dbc.tree</field>
         <field name="model">payment.jdf.dbc</field>
         <field name="arch" type="xml">
-            <tree string="DBC" editable='bottom' create="0">
+            <tree string="DBC" editable='bottom'>
                 <field name="name" />
             </tree>
         </field>
