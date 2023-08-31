@@ -52,6 +52,8 @@ class AccountPaymentRegister(models.TransientModel):
             self.dbc_id = False
             self.is_wo_savecard = False
         else:
+            if not self.payment_token_id:
+                self.is_wo_savecard = True
             self.cpn = '00249'
 
     @api.onchange('payment_token_id')

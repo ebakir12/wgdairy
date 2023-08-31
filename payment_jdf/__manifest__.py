@@ -99,7 +99,7 @@ connector
 product
     """,
     'depends': [
-        'account', 'payment'
+        'account', 'payment', 'account_payment'
     ],
     'data': [
         'data/payment_jdb_dbc_data.xml',
