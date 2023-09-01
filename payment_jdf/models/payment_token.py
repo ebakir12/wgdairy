@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See COPYRIGHT & LICENSE files for full copyright and licensing details.
 
-from odoo import fields, models
+from odoo import fields, models, api, _
 
 
 class PaymentToken(models.Model):
