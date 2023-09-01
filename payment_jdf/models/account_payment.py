@@ -306,6 +306,9 @@ class AccountPayment(models.Model):
             for rec in self:
                 headers = {'Content-Type': 'text/xml'}
 
+                if rec.mobile and rec.partner_id:
+                    rec.partner_id.mobile = rec.mobile
+
                 journal_id = rec.journal_id or rec.provider_id and rec.provider_id.journal_id or False
 
                 provider_id = rec.payment_token_id.provider_id
