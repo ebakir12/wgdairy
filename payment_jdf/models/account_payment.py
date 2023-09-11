@@ -53,8 +53,58 @@ class AccountPayment(models.Model):
     mobile = fields.Char(string="Mobile Number")
     cpn = fields.Char('CPN', copy=False, help="Credit Plan Number")
     authorization_number = fields.Char('Authorization Number', copy=False, help="Authorization Number")
-    dbc_id = fields.Many2one('payment.jdf.dbc', default=lambda self: self.env.ref('payment_jdf.payment_jdf_dbc_payment'), string='DBC', copy=False, help="Descriptive Billing Code")
+    dbc_id = fields.Many2one('payment.jdf.dbc', default=lambda self: self.env.ref('payment_jdf.payment_jdf_dbc_payment', raise_if_not_found=False), string='DBC', copy=False, help="Descriptive Billing Code")
     save_token = fields.Boolean('Save Payment Details', copy=False, help="Save Payment Details For Later Used")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        res_ids = super(AccountPayment, self).create(vals_list)
+        for rec in res_ids:
+            if rec.payment_token_id and rec.payment_token_id.provider_code == 'jdf':
+                rec.card_number = rec.payment_token_id.provider_ref
+                rec.cpn = rec.payment_token_id.cpn
+                rec.dbc_id = rec.payment_token_id.dbc_id and rec.payment_token_id.dbc_id.id or False
+        return res_ids
+
+    def write(self, vals):
+        if vals.get('payment_token_id'):
+            token_id = self.env['payment.token'].sudo().browse(vals['payment_token_id'])
+            if token_id and token_id.provider_code == 'jdf':
+                vals.update({
+                    'card_number': token_id.provider_ref,
+                    'cpn': token_id.cpn,
+                    'dbc_id': token_id.dbc_id and token_id.dbc_id.id or False,
+                })
+        res = super(AccountPayment, self).write(vals)
+        return res
+
+    @api.onchange('payment_method_code')
+    def onchange_payment_method_code(self):
+        context = dict(self.env.context or {})
+        if self.payment_method_code != 'jdf':
+            self.payment_token_id = False
+            self.card_number = False
+            self.cpn = False
+            self.dbc_id = False
+            self.is_wo_savecard = False
+        else:
+            if not self.payment_token_id:
+                self.is_wo_savecard = True
+            self.cpn = '00249'
+
+    @api.onchange('payment_token_id')
+    def onchange_payment_token(self):
+        if self.payment_token_id and self.payment_token_id.provider_id.code == 'jdf':
+            self.card_number = self.payment_token_id.provider_ref
+            self.cpn = self.payment_token_id.cpn
+            self.dbc_id = self.payment_token_id.dbc_id and self.payment_token_id.dbc_id.id or False
+            self.is_wo_savecard = False
+            self.mobile = self.partner_id.mobile or self.partner_id.phone or ''
+        else:
+            self.is_wo_savecard = True
+            self.card_number = False
+            self.cpn = '00249'
+            self.dbc_id = ''
 
     def _create_transaction(self, trans_id, invoice_id=False, provider=False):
         provider_id = provider if provider else self.provider_id
@@ -88,7 +138,8 @@ class AccountPayment(models.Model):
             return super(AccountPayment, payments_trans_done).action_post()
         else:
             payments_need_tx = self.filtered(
-                    lambda p: p.payment_token_id and p.payment_token_id.provider_id.code == 'jdf'\
+                    lambda p: ((p.payment_token_id and p.payment_token_id.provider_id.code == 'jdf') or \
+                        (p.payment_method_code == 'jdf' and p.card_number and p.cpn and p.dbc_id)) \
                          and p.payment_type != 'outbound' and not p.authorization_number
                         )
             if payments_need_tx:
@@ -254,20 +305,30 @@ class AccountPayment(models.Model):
         elif 'manual_payment' in context:
             for rec in self:
                 headers = {'Content-Type': 'text/xml'}
-                url = rec.payment_token_id.provider_id.request_url
-                card_number = rec.payment_token_id.provider_ref
 
-                cpn = rec.payment_token_id.cpn
+                if rec.mobile and rec.partner_id:
+                    rec.partner_id.mobile = rec.mobile
+
                 journal_id = rec.journal_id or rec.provider_id and rec.provider_id.journal_id or False
-                if not rec.payment_token_id.provider_id or not journal_id:
+
+                provider_id = rec.payment_token_id.provider_id
+                if not provider_id:
+                    provider_id = self.env['payment.provider'].sudo().search([('code', '=', 'jdf')], limit=1)
+
+                if not provider_id or not journal_id:
                     raise ValidationError(_("Please configure your John Deere Financial provider with account journal."))
+
+                url = provider_id.request_url
+                card_number = rec.payment_token_id.provider_ref if rec.payment_token_id else rec.card_number
+                cpn = rec.payment_token_id.cpn if rec.payment_token_id else rec.cpn
+                dbc_id = rec.payment_token_id.dbc_id if rec.payment_token_id else rec.dbc_id
 
                 # Convert Currency Amount
                 from_currency_id = rec.currency_id or rec.company_id.currency_id
-                to_currency_id = rec.payment_token_id.provider_id.journal_id.currency_id or rec.payment_token_id.provider_id.journal_id.company_id.currency_id
+                to_currency_id = provider_id.journal_id.currency_id or provider_id.journal_id.company_id.currency_id
                 currency_amount = rec.amount
                 if from_currency_id and to_currency_id and from_currency_id != to_currency_id:
-                    currency_amount = from_currency_id._convert(rec.amount, to_currency_id, rec.payment_token_id.provider_id.journal_id.company_id, fields.Date.today())
+                    currency_amount = from_currency_id._convert(rec.amount, to_currency_id, provider_id.journal_id.company_id, fields.Date.today())
 
                 # currency_amount = rec.amount
                 # if not invoice_id.name and invoice_id.invoice_line_ids:
@@ -317,7 +378,7 @@ class AccountPayment(models.Model):
                                         </POS:creditPlan>
                                     </POS:PointOfSale>
                                 </SOAP-ENV:Body>
-                            </SOAP-ENV:Envelope>""" % (activity, currency_amount, currency_amount, fields.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'), rec.payment_token_id.provider_id.terminal_id, rec.payment_token_id.provider_id.merchant_number, name, card_number, cpn, rec.dbc_id.name)
+                            </SOAP-ENV:Envelope>""" % (activity, currency_amount, currency_amount, fields.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'), provider_id.terminal_id, provider_id.merchant_number, name, card_number, cpn, dbc_id.name)
                     request = requests.post(url=url, data=data, headers=headers)
                     str_dict = json.dumps(xmltodict.parse(request.content))
                     json_data = json.loads(str_dict)
@@ -327,8 +388,18 @@ class AccountPayment(models.Model):
                         if 'POS:PointOfSale' in response_body:
                             response_text = response_body['POS:PointOfSale']['POS:statusMessage']
                             trans_id = response_body['POS:PointOfSale']['POS:Id']
-                            transaction_id = rec._create_transaction(trans_id=trans_id, invoice_id=False, provider=rec.payment_token_id.provider_id)
+                            transaction_id = rec._create_transaction(trans_id=trans_id, invoice_id=False, provider=provider_id)
                             if response_body['POS:PointOfSale']['POS:statusCode'] == 'RECEIVED':
+                                if rec.save_token:
+                                    token_id = payment_token.create({
+                                                    'payment_details': rec.card_number,
+                                                    'provider_id': provider_id.id,
+                                                    'partner_id': rec.partner_id.id,
+                                                    'provider_ref': rec.card_number,
+                                                    'cpn': rec.cpn,
+                                                    'dbc_id': rec.dbc_id.id
+                                                })
+                                    transaction_id.token_id = token_id.id
                                 # RECEIVED
                                 transaction_id._set_done(state_message=response_text)
                                 rec.update({

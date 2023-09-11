@@ -109,4 +109,17 @@
             </xpath>
         </field>
     </record>
+
+
+    <record id="view_account_payment_register_form_inherit_payment_jdf" model="ir.ui.view">
+        <field name="name">account.payment.register.form.inherit.payment</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account_payment.view_account_payment_register_form_inherit_payment"/>
+        <field name="arch" type="xml">
+            <field name="payment_token_id" position="attributes">
+                <attribute name="string">Saved Payment</attribute>
+            </field>
+        </field>
+    </record>
+
 </odoo>
