@@ -9,7 +9,7 @@ class AccountAnalyticPlan(models.Model):
 
     is_project_job = fields.Boolean(
         default=False,
-        readonly=False,
+        readonly=True,
         compute="compute_is_project_job"
     )
 
