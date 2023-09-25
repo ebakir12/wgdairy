@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit account.payment.register view for add custom fields -->
+    <record id="view_account_payment_register_form_jdf" model="ir.ui.view">
+        <field name="name">account.payment.register.form.jdf</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <field name="journal_id" position="attributes">
+                <attribute name="context">{'invoice_id': active_id, 'payment_jdf': payment_jdf}</attribute>
+            </field>
+            <field name="payment_method_line_id" position="after">
+                <field name="payment_jdf" attrs="{'invisible':[
+                    '|', '|',
+                    '&amp;',
+                    ('payment_method_code', '=', 'jdf'),
+                    ('can_group_payments', '=', True),
+                    '&amp;',
+                    ('payment_method_code', '!=', 'jdf'),
+                    ('payment_type', '=', 'inbound'),
+                    '&amp;',
+                    ('payment_method_code', '!=', 'jdf'),
+                    ('payment_type', '=', 'outbound'),
+                ]} "/>
+                <field name="is_wo_savecard" string="Direct payment (Without Save Card)" invisible="1"/>
+            </field>
+            <label for="amount" position="attributes">
+                <attribute name="attrs">{'invisible': [
+                    '|', '|',
+                    ('can_edit_wizard', '=', False),
+                    '&amp;', ('can_group_payments', '=', True), ('group_payment', '=', False),
+                    '&amp;', ('payment_jdf','=',True), ('payment_type', '=', 'outbound')]}</attribute>
+            </label>
+            <xpath expr="//div[@name='amount_div']" position="attributes">
+                <attribute name="attrs">{'invisible': [
+                    '|', '|',
+                    ('can_edit_wizard', '=', False),
+                    '&amp;', ('can_group_payments', '=', True), ('group_payment', '=', False),
+                    '&amp;', ('payment_jdf','=',True), ('payment_type', '=', 'outbound')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='payment_token_id']" position="attributes">
+                <attribute name="options">{'no_open': True, 'no_create': True}</attribute>
+                <attribute name="context">{'default_partner_id': partner_id, 'jdf': True, 'invoice_id': active_id, 'payment_jdf': payment_jdf, 'active_ids': active_ids, 'payment_method_code': payment_method_code, 'company_id': company_id, 'provider_id': provider_id}</attribute>
+                <attribute name="attrs">{
+                    'required': [
+                        '|',
+                        '&amp;', '&amp;',
+                        ('group_payment', '=', True),
+                        ('payment_method_code', '=', 'jdf'),
+                        ('is_wo_savecard', '=', False),
+                        '&amp;', '&amp;',
+                        ('is_wo_savecard', '=', False),
+                        ('payment_jdf','=',True),
+                        ('payment_type', '=', 'inbound')
+                    ],
+                    'invisible': [
+                        '|',
+                            '&amp;', '&amp;', '&amp;',
+                            ('payment_jdf', '=', False),
+                            ('group_payment', '=', True),
+                            ('can_group_payments', '=', True),
+                            ('use_electronic_payment_method', '=', False),
+                            '|', '|','|',
+                            ('use_electronic_payment_method', '=', False),
+                            '&amp;', '&amp;', '&amp;',
+                                ('group_payment', '=', False),
+                                ('payment_jdf', '=', False),
+                                ('use_electronic_payment_method', '=', True),
+                                ('payment_method_code', '=', 'jdf'),
+                            '&amp;', '&amp;', '&amp;',
+                                ('group_payment', '=', False),
+                                ('payment_jdf', '=', False),
+                                ('use_electronic_payment_method', '=', True),
+                                ('payment_method_code', '=', 'jdf'),
+                            '|',
+                                ('can_edit_wizard', '=', False),
+                                '&amp;',
+                                ('can_group_payments', '=', True),
+                                ('group_payment', '=', False)
+                    ]
+                }</attribute>
+            </xpath>
+            <field name="payment_method_line_id" position="attributes">
+                <attribute name="attrs">{'invisible':[('payment_jdf','=',True), ('payment_type', '=', 'outbound')]}</attribute>
+            </field>
+            <button name="action_create_payments" position="attributes">
+                <attribute name="context">{'group_payment': group_payment, 'payment_token_id': payment_token_id, 'payment_method_code': payment_method_code}</attribute>
+            </button>
+
+            <field name="communication" position="after">
+                <field name="terminal_id" force_save="1" attrs="{'invisible':[('payment_jdf', '=', False)]}"/>
+                <field name="merchant_number" force_save="1" attrs="{'invisible':[('payment_jdf', '=', False)]}"/>
+                <field name="company_id" attrs="{'invisible':[('payment_jdf', '=', False)]}"/>
+                <field name="provider_id" force_save="1" readonly="1" attrs="{'invisible':['|', ('payment_jdf', '=', False), ('provider_id', '=', False)]}"/>
+            </field>
+
+            <xpath expr="//group" position="after">
+                <separator string="Credit Card Details" attrs="{'invisible': [('payment_jdf', '=', False)]}"/>
+                <group col="4">
+                    <field name="card_number" placeholder="****************" attrs="{'required': [('payment_jdf', '=', True)], 'invisible': [('payment_jdf', '=', False)], 'readonly': [('payment_jdf', '!=', False), ('payment_token_id', '!=', False)]}"/>
+                    <field name="mobile" widget="phone" attrs="{'invisible': [('payment_jdf', '=', False)]}"/>
+                    <!-- <field name="card_type" attrs="{'invisible': [('payment_jdf', '=', False)]}"/> -->
+                    <field name="cpn" placeholder="**" attrs="{'required': [('payment_jdf', '=', True)], 'invisible': [('payment_jdf', '=', False)], 'readonly': [('payment_jdf', '!=', False), ('payment_token_id', '!=', False)]}"/>
+                    <field name="dbc_id" options="{'no_open': True, 'no_create': True}" attrs="{'required': [('payment_jdf', '=', True)], 'invisible': [('payment_jdf', '=', False)], 'readonly': [('payment_jdf', '!=', False), ('payment_token_id', '!=', False)]}"/>
+                    <field name="save_token" attrs="{'invisible': [
+                        '|', ('payment_jdf', '=', False),
+                        '&amp;', ('payment_jdf', '!=', False), ('payment_token_id', '!=', False)]}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="view_account_payment_register_form_inherit_payment_jdf" model="ir.ui.view">
+        <field name="name">account.payment.register.form.inherit.payment</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account_payment.view_account_payment_register_form_inherit_payment"/>
+        <field name="arch" type="xml">
+            <field name="payment_token_id" position="attributes">
+                <attribute name="string">Saved Payment</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>

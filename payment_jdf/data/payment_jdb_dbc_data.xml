@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="payment_jdf_dbc_purchase" model="payment.jdf.dbc">
+        <field name="name">00020</field>
+    </record>
+
+    <record id="payment_jdf_dbc_payment" model="payment.jdf.dbc">
+        <field name="name">00985</field>
+    </record>
+
+</odoo>
