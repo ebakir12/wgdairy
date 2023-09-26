@@ -8,7 +8,7 @@ class StockReturnPicking(models.TransientModel):
 
     def create_returns(self):
         result = super(StockReturnPicking, self).create_returns()
-        create_stock = self.env['account.move'].sudo()
+        account_move = self.env['account.move'].sudo()
         res = []
         for line in self.product_return_moves:
             res.append((0, 0, {
@@ -16,7 +16,7 @@ class StockReturnPicking(models.TransientModel):
                 'quantity': line.quantity,
                 'product_uom_id': line.uom_id.id,
             }))
-        record = create_stock.create({
+        record = account_move.create({
             'move_type': 'out_refund',
             'partner_id': self.sale_id.partner_id.id,
             'invoice_date': fields.Date.today(),
@@ -24,5 +24,6 @@ class StockReturnPicking(models.TransientModel):
             'invoice_line_ids': res,
             'sale_order_id': self.sale_id.id,
         })
-        self.sale_id.credit_note_ids = [(6, 0, record.ids)]
+        record.action_post()
+        self.sale_id.account_move_ids = [(6, 0, record.ids)]
         return result
