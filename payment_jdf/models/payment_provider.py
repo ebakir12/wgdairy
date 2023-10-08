@@ -28,3 +28,4 @@ class PaymentJDFDBC(models.Model):
     _description = 'Payment JDF DBC'
 
     name = fields.Char(string='DBC', required=True)
+    description = fields.Char('Description')
