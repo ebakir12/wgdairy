@@ -84,13 +84,13 @@ class SaleOrder(models.Model):
             }
         }
 
-    @api.onchange('order_line')
-    def _check_exist_product_in_line(self):
-        for sale in self:
-            exist_product_list = []
-            for line in sale.order_line:
-                if line.product_id.id in exist_product_list:
-                    raise ValidationError(
-                        _('Instead of adding existing product, You can increase the quantity of this product'))
-                exist_product_list.append(line.product_id.id)
+    # @api.onchange('order_line')
+    # def _check_exist_product_in_line(self):
+    #     for sale in self:
+    #         exist_product_list = []
+    #         for line in sale.order_line:
+    #             if line.product_id.id in exist_product_list:
+    #                 raise ValidationError(
+    #                     _('Instead of adding existing product, You can increase the quantity of this product'))
+    #             exist_product_list.append(line.product_id.id)
 
