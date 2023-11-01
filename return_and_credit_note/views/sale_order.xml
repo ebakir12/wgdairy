@@ -1,0 +1,25 @@
+<data>
+    <record id="inherit_sale_order_form" model="ir.ui.view">
+        <field name="name">inherit.sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//button[@name='action_cancel']" position="after">
+                <field name="is_delivered" invisible="1"/>
+                <button name="action_return_and_credit_note" string="return and credit note" type="object"
+                        class="oe_highlight"
+                        attrs="{'invisible':['|','|',('is_delivered', '!=', True),('state','!=','sale'),('is_srvice', '!=', True)]}"/>
+                <field name="is_srvice" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" name="action_count_credit_note" type="object" icon="fa-pencil-square-o"
+                        attrs="{'invisible':[('credit_note_count','=',0)]}">
+                    <field name="credit_note_count" widget="statinfo" string="Credit Note"/>
+                </button>
+            </xpath>
+
+        </field>
+    </record>
+</data>
