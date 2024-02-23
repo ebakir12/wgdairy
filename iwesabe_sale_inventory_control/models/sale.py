@@ -10,7 +10,7 @@ class SaleOrder(models.Model):
 		for line in self.order_line.filtered(lambda x:x.product_id.detailed_type == 'product' and not x.product_id.allow_negative_stock):
 			stock_quant_id = self.env['stock.quant'].search([('product_id','=',line.product_id.id),('location_id','=',self.warehouse_id.lot_stock_id.id)],limit=1)
 			if not stock_quant_id:
-				raise ValidationError(_("Stock location not found for %s"%(line.product_id.display_name)))
+				raise ValidationError(_("Stock not Available for %s"%(line.product_id.display_name)))
 			available_quantity = line.product_id.uom_id._compute_quantity(stock_quant_id.available_quantity, line.product_uom)
 			if line.product_uom_qty > available_quantity:
 				raise ValidationError(_("%s's Location/Warehouse Has Product With Available QTY %s %s"%(line.product_id.display_name,stock_quant_id.available_quantity,stock_quant_id.product_uom_id.name)))
