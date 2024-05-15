@@ -4,7 +4,7 @@
     'author': "ITSS ,Ahmed Mustafa",
     'company': 'ITSS',
     'website': "http://www.itss-c.com",
-    'version': '16.0.0.15.0',
+    'version': '17.0.0.1.0',
     'category': 'other',
     'license': 'AGPL-3',
     'sequence': 1,

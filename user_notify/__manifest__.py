@@ -2,7 +2,7 @@
 
 {
     'name': 'User Notification Management',
-    'version': '13.0',
+    'version': '17.0.0.0.0',
     'summary': """User Notification Management""",
     'description': """User Notification Management""",
     'category': 'base',

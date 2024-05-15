@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     'name' : 'Sale Order Automation',
-    'version' : '1.0',
+    'version' : '17.0.0.1.0',
     'author':'Craftsync Technologies',
     'category': 'Sales',
     'maintainer': 'Craftsync Technologies',

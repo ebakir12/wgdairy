@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Stock Valuation Layer Unit Price Edit",
-    'version': '16.0.3',
+    'version': '17.0.0.3.0',
     'author': 'odoo',
     'summary': 'Res Users',
     'description':
@@ -11,7 +11,7 @@
         =======================================================
         =======================================================
         
-        Odoo Version 16.0.1
+        Odoo Version 17.0.0.1.0
         
         =======================================================
         

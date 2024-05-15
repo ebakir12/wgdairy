@@ -5,7 +5,7 @@
     'author': "ITSS , Abdelrahman Ragab",
     'company': 'ITSS',
     'website': "http://www.itss-c.com",
-    'version': '16.0.0.1.0',
+    'version': '17.0.0.1.0',
     'category': '',
     'license': 'AGPL-3',
     'sequence': 1,

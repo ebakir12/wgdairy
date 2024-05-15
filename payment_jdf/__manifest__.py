@@ -3,7 +3,7 @@
 
 {
     'name': 'Backend Payment Provider: John Deere Financial',
-    'version': '16.0.0',
+    'version': '17.0.0.0.0',
     'category': 'Accounting/Payment Providers',
     'summary': 'Payment Provider: Backend John Deere Implementation',
     'author': 'Synconics Technologies Pvt. Ltd.',

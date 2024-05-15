@@ -25,7 +25,7 @@
     'summary': """Late Payment Penalty""",
     'website': 'http://www.asceticbs.com',
     'description': """ """,
-    'version': '15.0.1.0',
+    'version': '17.0.1.0.0',
     'depends': ['base', 'sale_management', 'account'],
     'data': [
         'security/ir.model.access.csv',

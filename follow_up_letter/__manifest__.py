@@ -5,7 +5,7 @@
     'author': "ITSS , Muhammad Shaban",
     'company': 'ITSS',
     'website': "http://www.itss-c.com",
-    'version': '16.0.0.1.0',
+    'version': '17.0.0.1.0',
     'category': 'Accounting',
     'license': 'AGPL-3',
     'sequence': 1,
