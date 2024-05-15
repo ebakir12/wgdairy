@@ -6,6 +6,7 @@
     'summary': """User Notification Management""",
     'description': """User Notification Management""",
     'category': 'base',
+    'license': 'AGPL-3',
     'author': '',
     'company': '',
     'website': "",
