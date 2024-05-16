@@ -32,7 +32,7 @@
             </button>
             <field name="communication" position="after">
                 <field name="terminal_id" force_save="1" invisible="payment_jdf == False"/>
-                <field name="merchant_number"force_save="1" invisible="payment_jdf == False"/>
+                <field name="merchant_number" force_save="1" invisible="payment_jdf == False"/>
                 <field name="company_id" invisible="payment_jdf == False"/>
                 <field name="provider_id" force_save="1" readonly="1" invisible="payment_jdf == False or provider_id == False"/></field>
             <xpath expr="//group" position="after">
