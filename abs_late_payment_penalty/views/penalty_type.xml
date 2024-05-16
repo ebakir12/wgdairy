@@ -11,7 +11,7 @@
                         <field name="penalty"/>
                         <field name="fixed_amount" invisible="penalty != 'fixed'"/>
                         <label for="percentage_of_penalty" string="Penalty Percentage" 
-                            invisible="penalty != 'penalty_percentage'" class="oe_inline">
+                            invisible="penalty != 'penalty_percentage'" class="oe_inline"/>
                         <div invisible="penalty != 'penalty_percentage'">
                             <field name="percentage_of_penalty" required="penalty != 'penalty_percentage'" class="oe_inline"/>
                             <label for="percentage_of_penalty" string="%%" 
