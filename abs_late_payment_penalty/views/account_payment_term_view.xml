@@ -10,7 +10,7 @@
 <!--                    <field name="penalty_type_id" />-->
 <!--                </field>-->
 
-                <xpath expr="//field[@name='company_id']" position="after">
+                <xpath expr="//label[@for='early_discount']" position="before">
                     <field name="penalty_type_id"/>
                 </xpath>
             </field>
