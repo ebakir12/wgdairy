@@ -5,6 +5,9 @@
             <xpath expr="//t[@t-call-assets='account_followup.assets_followup_report']" position="replace">
                 <h1>FOLLOW UP REPORT</h1>
             </xpath>
+            <xpath expr="//div[@class='page']" position="replace">
+                <h1>DIV CLASS PAGE</h1>
+            </xpath>
         </template>
         <template id="followup_filter_info_template_inherit"
                   inherit_id="account_followup.followup_filter_info_template">
