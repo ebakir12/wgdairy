@@ -10,13 +10,10 @@
                 <h1>T2 FOREACH</h1>
             </xpath>
             <xpath expr="t/t[2]/t[1]" position="inside">
-                <h1>T2-T1 WEB EXTERNAL</h1>
+                <h1>T2-T1 WEB EXTERNAL FALLBACK</h1>
             </xpath>
-            <xpath expr="t/t[2]/t[1]/t[1]" position="inside">
-                <h1>T2-T1-T1 FALLBACK ADDRESS</h1>
-            </xpath>
-            <xpath expr="t/t[2]/t[1]/t[2]" position="inside">
-                <h1>T2-T1-T2 FOLLOW UP REPORT</h1>
+            <xpath expr="t/t[2]/t[1]" position="inside">
+                <h1>T2-T1 WEB EXTERNAL FOLLOW UP REPORT</h1>
             </xpath>
         </template>
         <template id="followup_filter_info_template_inherit"
