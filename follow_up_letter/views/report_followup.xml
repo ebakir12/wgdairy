@@ -5,10 +5,11 @@
             <xpath expr="//t[@t-call-assets='account_followup.assets_followup_report']" position="replace">
                 <h1>FOLLOW UP REPORT</h1>
             </xpath>
-            <xpath expr="//div[@class='page']" position="replace">
+            <!-- <xpath expr="//div[@class='page']" position="replace">
                 <h1>DIV CLASS PAGE</h1>
-            </xpath>
+            </xpath> -->
         </template>
+
         <template id="followup_filter_info_template_inherit"
                   inherit_id="account_followup.followup_filter_info_template">
             <xpath expr="//div/div[1]" position="replace">
@@ -22,6 +23,13 @@
                     </div>
                 </table>
                 <div style="padding-top:130px"/>
+            </xpath>
+        </template>
+
+        <template id="template_followup_report_inherit"
+                  inherit_id="account_followup.template_followup_report">
+            <xpath expr="//t[@t-set='report_summary']" position="replace">
+                <h1>Empty paragraph</h1>
             </xpath>
         </template>
     </data>
