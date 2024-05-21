@@ -3,10 +3,10 @@
         <template id="report_followup_print_all_inherit"
                   inherit_id="account_followup.report_followup_print_all">
             
-            <xpath expr="t/t[1]" position="inside">
+            <xpath expr="t/t[1]/t" position="inside">
                 <h1>T1</h1>
             </xpath>
-            <xpath expr="t/t[2]" position="inside">
+            <xpath expr="t/t[2]/t" position="inside">
                 <h1>T2 FOREACH</h1>
             </xpath>
             <xpath expr="t/t[2]/t[1]" position="inside">
