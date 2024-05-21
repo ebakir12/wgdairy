@@ -1,17 +1,34 @@
 <odoo>
     <data>
-        <template id="report_followup_print_all_inherit" inherit_id="account_followup.report_followup_print_all">
-            <xpath expr="//t[@t-call-assets='account_followup.assets_followup_report']" position="attributes">
+        <!-- <template id="report_followup_print_all_inherit" inherit_id="account_followup.report_followup_print_all">
+            <xpath expr="//t[@t-call-assets='account_followup.assets_followup_report']" position="replace">
                 <attribute name="invisible">0</attribute>
+            </xpath>
+        </template> -->
+
+        <template id="followup_filter_info_template_inherit" inherit_id="account_followup.followup_filter_info_template">
+            <xpath expr="//t[@t-set='fallback_address']" position="replace">
+                <table align="left" style="padding-top:6.51cm;" width="520cm"
+                       height="160cm">
+                    <div class="box" style="width:9.2cm;height:2.5cm;position:absolute;margin-top:0.9cm;margin-left:2.23cm;">
+                        <address t-field="partner_addr.self"
+                                 t-options='{"widget": "contact", "fields": contact_widget_fields, "no_marker": True}'/>
+                        <span t-field="partner_addr.vat"/>
+                    </div>
+                </table>
+                <div style="padding-top:130px"/>
             </xpath>
         </template>
 
         <template id="template_followup_report_inherit" inherit_id="account_followup.template_followup_report">
-            <xpath expr="//t[@t-set='report_summary']" position="attributes">
-                <attribute name="invisible">0</attribute>
+            <xpath expr="//t[@t-set='report_summary']" position="replace">
+                <!-- Letter 
+                    <attribute name="invisible">0</attribute> -->
             </xpath>
-            <xpath expr="//div[@class='o_account_reports_header']" position="attributes">
-                <attribute name="invisible">0</attribute>
+            <xpath expr="//div[@class='o_account_reports_header']" position="replace">
+                <!-- Pending Invoices 
+                    <attribute name="invisible">0</attribute> -->
+                <p style="display:none;"></p>
             </xpath>
         </template>
     </data>
