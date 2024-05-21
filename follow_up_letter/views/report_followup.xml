@@ -2,26 +2,12 @@
     <data>
         <template id="report_followup_print_all_inherit"
                   inherit_id="account_followup.report_followup_print_all">
-            
-            <xpath expr="t/t[1]" position="inside">
-                <h1>T1</h1>
+            <xpath expr="//t[@t-call-assets='account_followup.assets_followup_report']" position="replace">
+                <t t-foreach="doc._get_invoices_to_print(options)" t-as="o">
+                    <t t-set="lang" t-value="o.user_id.lang if o.move_type in ('in_invoice', 'in_refund') else o.partner_id.lang"/>
+                    <t t-call="account.report_invoice_document" t-lang="lang"/>
+                </t>
             </xpath>
-            <xpath expr="t/t[2]" position="inside">
-                <h1>T2 FOREACH</h1>
-            </xpath>
-            <xpath expr="t/t[2]/t[1]" position="inside">
-                <h1>T2-T1 WEB EXTERNAL FALLBACK</h1>
-            </xpath>
-            <xpath expr="//t/t[2]/t[2]" position="before">
-                <h1>BEFORE FOLLOW UP REPORT</h1>
-            </xpath>
-            <xpath expr="//t/t[2]/t[2]" position="inside">
-                <h1>INSIDE FOLLOW UP REPORT</h1>
-            </xpath>
-            <xpath expr="//t/t[2]/t[2]" position="after">
-                <h1>AFTER FOLLOW UP REPORT</h1>
-            </xpath>
-
         </template>
         <template id="followup_filter_info_template_inherit"
                   inherit_id="account_followup.followup_filter_info_template">
