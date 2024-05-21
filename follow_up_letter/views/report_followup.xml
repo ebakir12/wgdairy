@@ -6,7 +6,7 @@
             </xpath>
         </template> -->
 
-        <template id="followup_filter_info_template_inherit" inherit_id="account_followup.followup_filter_info_template">
+        <template id="report_followup_print_all_inherit" inherit_id="account_followup.report_followup_print_all">
             <xpath expr="//t[@t-set='fallback_address']" position="replace">
                 <table align="left" style="padding-top:6.51cm;" width="520cm"
                        height="160cm">
