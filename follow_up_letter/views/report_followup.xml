@@ -3,10 +3,7 @@
         <template id="report_followup_print_all_inherit"
                   inherit_id="account_followup.report_followup_print_all">
             <xpath expr="//t[@t-call-assets='account_followup.assets_followup_report']" position="replace">
-                <t t-foreach="doc._get_invoices_to_print(options)" t-as="o">
-                    <t t-set="lang" t-value="o.user_id.lang if o.move_type in ('in_invoice', 'in_refund') else o.partner_id.lang"/>
-                    <t t-call="account.report_invoice_document" t-lang="lang"/>
-                </t>
+                <h1>FOLLOW UP REPORT</h1>
             </xpath>
         </template>
         <template id="followup_filter_info_template_inherit"
