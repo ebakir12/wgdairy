@@ -33,6 +33,10 @@
             <xpath expr="//div[@class='o_account_reports_header']" position="replace">
                 <p style="display:none"></p>
             </xpath>
+            <!-- Ensure a page break is added after the report summary -->
+            <xpath expr="//div[contains(@class, 'o_account_reports_body')]" position="after">
+                <div style="page-break-after: always;"/>
+            </xpath>
         </template>
     </data>
 </odoo>
