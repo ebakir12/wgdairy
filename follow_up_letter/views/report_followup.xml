@@ -38,10 +38,6 @@
             <xpath expr="//div[hasclass('o_account_reports_body')]" position="after">
                 <div style="page-break-after: always;"/>
             </xpath>
-            <!-- Hides built-in list of invoices -->
-            <xpath expr="//table[hasclass('o_account_reports_table')]" position="replace">
-                <p style="display:none"></p>
-            </xpath>
         </template>
     </data>
 </odoo>
