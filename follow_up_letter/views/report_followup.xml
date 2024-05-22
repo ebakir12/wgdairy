@@ -9,10 +9,6 @@
                     <div style="page-break-after: always;"/>
                 </t>
             </xpath>
-            <!-- Hide built-in list of invoices -->
-            <xpath expr="//div[@class='page']" position="replace">
-                <p style="display:none;"></p>
-            </xpath>
         </template>
 
         <template id="followup_filter_info_template_inherit" inherit_id="account_followup.followup_filter_info_template">
@@ -35,12 +31,16 @@
                 <p style="display:none"></p>
             </xpath>
             <!-- Hides text `Pending invoices` -->
-            <xpath expr="//div[@class='o_account_reports_header']" position="replace">
+            <xpath expr="//div[hasclass('o_account_reports_header')]" position="replace">
                 <p style="display:none"></p>
             </xpath>
             <!-- Ensure a page break is added after the report summary -->
-            <xpath expr="//div[contains(@class, 'o_account_reports_body')]" position="after">
+            <xpath expr="//div[hasclass('o_account_reports_body')]" position="after">
                 <div style="page-break-after: always;"/>
+            </xpath>
+            <!-- Hides built-in list of invoices -->
+            <xpath expr="//table[hasclass('o_account_reports_table')]" position="replace">
+                <p style="display:none"></p>
             </xpath>
         </template>
     </data>
