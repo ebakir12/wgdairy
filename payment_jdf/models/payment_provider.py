@@ -17,9 +17,10 @@ class PaymentProvider(models.Model):
     def _compute_feature_support_fields(self):
         """ Override of `payment` to enable additional features. """
         super()._compute_feature_support_fields()
+        # support_manual_capture values: full_only and partial
         self.filtered(lambda p: p.code == 'jdf').update({
             'support_tokenization': False,
-            'support_manual_capture': True,
+            'support_manual_capture': 'partial',
         })
 
 
