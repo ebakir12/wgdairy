@@ -1,15 +1,19 @@
 <odoo>
     <data>
         <template id="report_followup_print_all_inherit" inherit_id="account_followup.report_followup_print_all">
-            <xpath expr="//t[@t-call-assets='account_followup.assets_followup_report']" position="attributes">
-                <attribute name="invisible">0</attribute>
+            <!-- Display a list of pending invoices below the summary -->
+            <xpath expr="//div[@class='page']" position="after">
+                <t t-foreach="doc._get_invoices_to_print(options)" t-as="o">
+                    <t t-set="lang" t-value="o.user_id.lang if o.move_type in ('in_invoice', 'in_refund') else o.partner_id.lang"/>
+                    <t t-call="account.report_invoice_document" t-lang="lang"/>
+                </t>
             </xpath>
         </template>
 
         <template id="followup_filter_info_template_inherit" inherit_id="account_followup.followup_filter_info_template">
-            <xpath expr="//div/div[1]" position="replace">
-                <table align="left" style="padding-top:6.51cm;" width="520cm"
-                       height="160cm">
+            <!-- Replaces the built-in address and use the custom one below -->
+            <xpath expr="//div/div[2]" position="replace">
+                <table align="left" style="padding-top:6.51cm;" width="520cm" height="160cm">
                     <div class="box" style="width:9.2cm;height:2.5cm;position:absolute;margin-top:0.9cm;margin-left:2.23cm;">
                         <address t-field="partner_addr.self"
                                  t-options='{"widget": "contact", "fields": contact_widget_fields, "no_marker": True}'/>
@@ -21,9 +25,11 @@
         </template>
 
         <template id="template_followup_report_inherit" inherit_id="account_followup.template_followup_report">
+            <!-- Hides the letter -->
             <xpath expr="//t[@t-set='report_summary']" position="replace">
                 <p style="display:none"></p>
             </xpath>
+            <!-- Hides text `Pending invoices` -->
             <xpath expr="//div[@class='o_account_reports_header']" position="replace">
                 <p style="display:none"></p>
             </xpath>
