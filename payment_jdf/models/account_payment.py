@@ -107,10 +107,16 @@ class AccountPayment(models.Model):
             self.dbc_id = ''
 
     def _create_transaction(self, trans_id, invoice_id=False, provider=False):
+        _logger.info('_create_transaction')
+        _logger.info(self)
+        _logger.info(self.payment_method_id.id)
+        _logger.info(trans_id)
         provider_id = provider if provider else self.provider_id
         # orders = invoice_id.line_ids.sale_line_ids.order_id
         values = {
             'partner_id': self.partner_id.id,
+            # TODO: needs to be grabbed dynamically
+            'payment_method_id': 167,
             'provider_id': provider_id and provider_id.id,
             'provider_reference': str(trans_id),
             'amount': self.amount,
@@ -122,6 +128,7 @@ class AccountPayment(models.Model):
         if invoice_id:
             values.update({'invoice_ids': [(6, 0, [invoice_id.id])],})
         transaction_id = self.env['payment.transaction'].create(values)
+        _logger.info('_create_transaction transaction_id %s', transaction_id)
         return transaction_id
 
     def action_post(self):
@@ -146,14 +153,18 @@ class AccountPayment(models.Model):
                 payments_need_tx.sudo().with_context({'manual_payment': True}).post_payment_jdf()
                 payments_trans_done = self.filtered(lambda pay: pay.payment_transaction_id and pay.payment_transaction_id.state == 'done')
                 return super(AccountPayment, payments_trans_done).action_post()
-        return super(AccountPayment, self).action_post()
+        action_post = super(AccountPayment, self).action_post()
+        _logger.info(action_post)
+        return action_post
 
     def _prepare_payment_transaction_vals(self, **extra_create_values):
+        _logger.info('_prepare_payment_transaction_vals')
         super()._prepare_payment_transaction_vals(**extra_create_values)
         self.ensure_one()
         transaction_ref = self.env['payment.transaction'].search([('reference', '=', self.ref)])
         provider_code = self.payment_token_id and self.payment_token_id.provider_id.code or self.provider_id.code or 'jdf'
         new_ref = transaction_ref._compute_reference(provider_code=provider_code, prefix=self.ref)
+
         vals = {
             'provider_id': self.payment_token_id.provider_id.id,
             'reference': self.ref if not transaction_ref else new_ref,
@@ -171,8 +182,12 @@ class AccountPayment(models.Model):
         """Customer Register Payment"""
         context = dict(self.env.context or {})
         payment_token = self.env['payment.token']
+        _logger.info(context)
         if context.get('active_id') and context.get('active_model') == 'account.move':
+            _logger.info('active_id and active_model == account.move')
             for rec in self:
+                _logger.info('INSIDE FOR rec in self')
+                _logger.info(rec)
                 invoice_id = self.env['account.move'].browse(context['active_id'])
                 response = {}
                 # Credit Authorize Invoice Payment
@@ -206,7 +221,10 @@ class AccountPayment(models.Model):
                     if rec.provider_id and rec.provider_id.capture_manually:
                         activity = 'Authorization'
 
+                    _logger.info('activity %s', activity)
+
                     try:
+                        _logger.info('authorization')
                         # Written code for make a JDF payment request
                         data = """<?xml version="1.0" encoding="UTF-8"?>
                                 <SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
@@ -253,6 +271,7 @@ class AccountPayment(models.Model):
                         dict_response = dict_convert(json_data)
                         response_body = dict_response['SOAP-ENV:Envelope']['SOAP-ENV:Body']
                         if request.status_code == 200:
+                            _logger.info('status_code 200 authorization')
                             if 'POS:PointOfSale' in response_body:
                                 response_text = response_body['POS:PointOfSale']['POS:statusMessage']
                                 trans_id = response_body['POS:PointOfSale']['POS:Id']
@@ -302,7 +321,8 @@ class AccountPayment(models.Model):
                 #     # 'card_number': '',
                 #     'card_type': '',
                 # })
-        elif 'manual_payment' in context:
+        else:
+            _logger.info('manual_payment')
             for rec in self:
                 headers = {'Content-Type': 'text/xml'}
 
@@ -337,6 +357,7 @@ class AccountPayment(models.Model):
                 # # rec.name = name
                 activity = 'Payment'
                 try:
+                    _logger.info('try payment')
                     # Written code for make a JDF payment request
                     data = """<?xml version="1.0" encoding="UTF-8"?>
                             <SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
@@ -379,18 +400,30 @@ class AccountPayment(models.Model):
                                     </POS:PointOfSale>
                                 </SOAP-ENV:Body>
                             </SOAP-ENV:Envelope>""" % (activity, currency_amount, currency_amount, fields.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'), provider_id.terminal_id, provider_id.merchant_number, name, card_number, cpn, dbc_id.name)
+                    _logger.info('data')
+                    _logger.warning(data)
                     request = requests.post(url=url, data=data, headers=headers)
+                    _logger.warning(request)
                     str_dict = json.dumps(xmltodict.parse(request.content))
+                    _logger.warning(str_dict)
                     json_data = json.loads(str_dict)
+                    _logger.warning(json_data)
                     dict_response = dict_convert(json_data)
+                    _logger.warning(dict_response)
                     response_body = dict_response['SOAP-ENV:Envelope']['SOAP-ENV:Body']
+                    _logger.info('response_body')
+                    _logger.warning(response_body)
                     if request.status_code == 200:
+                        _logger.info('status_code 200')
                         if 'POS:PointOfSale' in response_body:
+                            _logger.info('POS:PointOfSale')
                             response_text = response_body['POS:PointOfSale']['POS:statusMessage']
                             trans_id = response_body['POS:PointOfSale']['POS:Id']
                             transaction_id = rec._create_transaction(trans_id=trans_id, invoice_id=False, provider=provider_id)
                             if response_body['POS:PointOfSale']['POS:statusCode'] == 'RECEIVED':
+                                _logger.info('RECEIVED')
                                 if rec.save_token:
+                                    _logger.info('save_token')
                                     token_id = payment_token.create({
                                                     'payment_details': rec.card_number,
                                                     'provider_id': provider_id.id,
@@ -411,12 +444,15 @@ class AccountPayment(models.Model):
                                     'is_post_processed': True
                                 })
                             else:
+                                _logger.info('else response text')
                                 _logger.info(response_text)
                                 transaction_id._set_error(state_message=response_text)
                         else:
+                            _logger.info('else response_body')
                             _logger.info(response_body)
                             raise UserError(_("John Deere Financial Error! : %s !" % dict_response))
                     else:
+                        _logger.info('raise UserError John Deere')
                         raise UserError(_("John Deere Financial Error! : %s !" % dict_response))
 
                 except UserError as e:

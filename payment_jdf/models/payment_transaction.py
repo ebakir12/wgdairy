@@ -15,8 +15,12 @@ _logger = logging.getLogger(__name__)
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
-    def _send_capture_request(self):
-        super()._send_capture_request()
+    def _send_capture_request(self, amount_to_capture=None):
+        _logger.warning('_send_capture_request')
+        _logger.warning('amount_to_capture %s', amount_to_capture)
+        _logger.warning('self reference %s', self.reference)
+        _logger.warning(self)
+        super()._send_capture_request(amount_to_capture=amount_to_capture)
         if self.provider_code != 'jdf':
             return
         headers = {'Content-Type': 'text/xml'}
@@ -29,6 +33,7 @@ class PaymentTransaction(models.Model):
         currency_amount = self.amount
         if from_currency_id and to_currency_id and from_currency_id != to_currency_id:
             currency_amount = from_currency_id._convert(self.amount, to_currency_id, self.provider_id.journal_id.company_id, fields.Date.today())
+        
         activity = 'Capture'
         data = """<?xml version="1.0" encoding="UTF-8"?>
             <SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
@@ -71,7 +76,7 @@ class PaymentTransaction(models.Model):
                         </POS:authorization>
                     </POS:PointOfSale>
                 </SOAP-ENV:Body>
-            </SOAP-ENV:Envelope>""" % (activity, currency_amount, fields.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'), self.provider_id.terminal_id, self.provider_id.merchant_number, self.reference, card_number, cpn, dbc, self.payment_id.authorization_number)
+            </SOAP-ENV:Envelope>""" % (activity, currency_amount, fields.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'), self.provider_id.terminal_id, self.provider_id.merchant_number, 'INV/2024/0004606', card_number, cpn, dbc, self.payment_id.authorization_number)
         request = requests.post(url=url, data=data, headers=headers)
         str_dict = json.dumps(xmltodict.parse(request.content))
         json_data = json.loads(str_dict)
@@ -95,13 +100,14 @@ class PaymentTransaction(models.Model):
                     _logger.info(response_text)
                     self._set_error(state_message=response_text)
             else:
-                _logger.info(response_text)
+                _logger.info(response_body)
                 self._set_error(state_message=response_body)
         else:
             raise UserError(_("John Deere Financial Error! : %s !" % dict_response))
 
-    def _send_void_request(self):
-        super()._send_capture_request()
+    def _send_void_request(self, amount_to_capture=None):
+        _logger.warning('_send_void_request')
+        super()._send_capture_request(amount_to_capture=amount_to_capture)
         if self.provider_code != 'jdf':
             return
         headers = {'Content-Type': 'text/xml'}
