@@ -175,7 +175,7 @@ class AccountPayment(models.Model):
         """Customer Register Payment"""
         context = dict(self.env.context or {})
         payment_token = self.env['payment.token']
-        if context.get('active_id') and context.get('active_model') == 'account.move':
+        if context.get('active_id') and context.get('active_model') == 'account.move.line':
             for rec in self:
                 invoice_id = self.env['account.move'].browse(context['active_id'])
                 response = {}
