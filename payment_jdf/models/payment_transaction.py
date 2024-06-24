@@ -16,10 +16,6 @@ class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
     def _send_capture_request(self, amount_to_capture=None):
-        _logger.warning('_send_capture_request')
-        _logger.warning('amount_to_capture %s', amount_to_capture)
-        _logger.warning('self reference %s', self.reference)
-        _logger.warning(self)
         super()._send_capture_request(amount_to_capture=amount_to_capture)
         if self.provider_code != 'jdf':
             return
@@ -76,7 +72,7 @@ class PaymentTransaction(models.Model):
                         </POS:authorization>
                     </POS:PointOfSale>
                 </SOAP-ENV:Body>
-            </SOAP-ENV:Envelope>""" % (activity, currency_amount, fields.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'), self.provider_id.terminal_id, self.provider_id.merchant_number, 'INV/2024/0004606', card_number, cpn, dbc, self.payment_id.authorization_number)
+            </SOAP-ENV:Envelope>""" % (activity, currency_amount, fields.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'), self.provider_id.terminal_id, self.provider_id.merchant_number, self.reference, card_number, cpn, dbc, self.payment_id.authorization_number)
         request = requests.post(url=url, data=data, headers=headers)
         str_dict = json.dumps(xmltodict.parse(request.content))
         json_data = json.loads(str_dict)
@@ -97,16 +93,13 @@ class PaymentTransaction(models.Model):
                         ).reconcile()
                         self.is_post_processed = True
                 else:
-                    _logger.info(response_text)
                     self._set_error(state_message=response_text)
             else:
-                _logger.info(response_body)
                 self._set_error(state_message=response_body)
         else:
             raise UserError(_("John Deere Financial Error! : %s !" % dict_response))
 
     def _send_void_request(self, amount_to_capture=None):
-        _logger.warning('_send_void_request')
         super()._send_capture_request(amount_to_capture=amount_to_capture)
         if self.provider_code != 'jdf':
             return
@@ -175,10 +168,8 @@ class PaymentTransaction(models.Model):
                 if response_body['POS:PointOfSale']['POS:statusCode'] == 'CANCELLED':
                     self._set_canceled(state_message=response_text)
                 else:
-                    _logger.info(response_text)
                     self._set_error(state_message=response_text)
             else:
-                _logger.info(response_body)
                 self._set_error(state_message=response_body)
         else:
             raise UserError(_("John Deere Financial Error! : %s !" % dict_response))

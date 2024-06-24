@@ -40,7 +40,7 @@ class AccountMove(models.Model):
                                          compute='compute_percentage_and_amount')
     fixed_amount = fields.Float("Penalty Amount", compute='compute_percentage_and_amount')
     penalty_type_id = fields.Many2one('penalty.type', string='Penalty Type',
-                                      related='invoice_payment_term_id.penalty_type_id', readonly=0)
+                                      related='invoice_payment_term_id.penalty_type_id', readonly=False)
 
     def compute_percentage_and_amount(self):
         for rec in self:
