@@ -108,11 +108,13 @@ class AccountPayment(models.Model):
 
     def _create_transaction(self, trans_id, invoice_id=False, provider=False):
         provider_id = provider if provider else self.provider_id
+        default_payment_method = self.env.ref('payment.payment_method_unknown').id
+        
         # orders = invoice_id.line_ids.sale_line_ids.order_id
         values = {
             'partner_id': self.partner_id.id,
             # TODO: needs to be grabbed dynamically
-            'payment_method_id': 167,
+            'payment_method_id': default_payment_method,
             'provider_id': provider_id and provider_id.id,
             'provider_reference': str(trans_id),
             'amount': self.amount,
@@ -173,6 +175,7 @@ class AccountPayment(models.Model):
 
     def post_payment_jdf(self):
         """Customer Register Payment"""
+        default_payment_method = self.env.ref('payment.payment_method_unknown').id
         context = dict(self.env.context or {})
         payment_token = self.env['payment.token']
         if context.get('active_id') and context.get('active_model') == 'account.move.line':
@@ -268,7 +271,8 @@ class AccountPayment(models.Model):
                                                                         'partner_id': rec.partner_id.id,
                                                                         'provider_ref': rec.card_number,
                                                                         'cpn': rec.cpn,
-                                                                        'dbc_id': rec.dbc_id.id
+                                                                        'dbc_id': rec.dbc_id.id,
+                                                                        'payment_method_id': default_payment_method,
                                                                         })
                                         rec.payment_token_id = token_id.id
                                     if activity == 'Authorization':
@@ -399,7 +403,8 @@ class AccountPayment(models.Model):
                                                     'partner_id': rec.partner_id.id,
                                                     'provider_ref': rec.card_number,
                                                     'cpn': rec.cpn,
-                                                    'dbc_id': rec.dbc_id.id
+                                                    'dbc_id': rec.dbc_id.id,
+                                                    'payment_method_id': default_payment_method,
                                                 })
                                     transaction_id.token_id = token_id.id
                                 # RECEIVED
