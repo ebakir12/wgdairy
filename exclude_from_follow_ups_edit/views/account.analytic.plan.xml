@@ -1,0 +1,12 @@
+<data>
+    <record id="view_account_analytic_plan_form" model="ir.ui.view">
+        <field name="name">Account Analytic Plan Inherit</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="inherit_id" ref="analytic.account_analytic_plan_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='color']" position="after">
+                <field name="is_project_job"/>
+            </xpath>
+        </field>
+    </record>
+</data>

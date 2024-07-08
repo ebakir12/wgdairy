@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="penalty_type_form" model="ir.ui.view">
+        <field name="name">Penalty Type</field>
+        <field name="model">penalty.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" invisible="0"/>
+                        <field name="penalty"/>
+                        <field name="fixed_amount" invisible="penalty != 'fixed'"/>
+                        <label for="percentage_of_penalty" string="Penalty Percentage" 
+                            invisible="penalty != 'penalty_percentage'" class="oe_inline"/>
+                        <div invisible="penalty != 'penalty_percentage'">
+                            <field name="percentage_of_penalty" required="penalty != 'penalty_percentage'" class="oe_inline"/>
+                            <label for="percentage_of_penalty" string="%%" 
+                                invisible="penalty != 'penalty_percentage'" class="oe_inline"/>
+                        </div>
+                        <field name="min_percentage_penalty" invisible="penalty != 'penalty_percentage'"/>
+                        <field name="penalty_parent" invisible="0"/>
+                        <field name="parent" invisible="0"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_penalty_type_tree" model="ir.ui.view">
+        <field name="name">Penalty Type Tree</field>
+        <field name="model">penalty.type</field>
+        <field name="arch" type="xml">
+            <tree string="Penalty Type">
+                <field name="name"/>
+                <field name="penalty_parent"/>
+                <!--                <field name="fixed_amount"/>-->
+                <!--                <field name="percentage_of_penalty"/>-->
+                <field name="penalty"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_penalty_type" model="ir.actions.act_window">
+        <field name="name">Penalty Type</field>
+        <field name="res_model">penalty.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem action="action_penalty_type" id="menu_account_config" name="Penalty Type" parent="account.account_invoicing_menu" sequence="30"/>
+</odoo>

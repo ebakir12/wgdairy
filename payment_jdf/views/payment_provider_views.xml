@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">John Deere Financial Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'jdf'" name="jdf_credentials">
+                    <field name="terminal_id" required="code == 'jdf' and state != 'disabled'"/>
+                    <field name="merchant_number" required="code == 'jdf' and state != 'disabled'" password="True"/>
+                    <field name="request_url" required="code == 'jdf' and state != 'disabled'"/>
+                </group>
+            </group>
+        </field>
+    </record>
+    <record id="view_account_payment_form_inherit_payment_inherited_jdf" model="ir.ui.view">
+        <field name="name">account.payment.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account_payment.view_account_payment_form_inherit_payment"/>
+        <field name="arch" type="xml">
+            <field name="payment_token_id" position="after">
+                <!-- <field name="dbc_id" attrs="{'invisible': [('payment_method_code', '!=', 'jdf')]}"/> -->
+                <field name="payment_method_code" invisible="1"/>
+                <separator string="Credit Card Details" invisible="payment_method_code != 'jdf'"/>
+                <!-- <group col="4"> -->
+                <field name="card_number" force_save="1" placeholder="****************" invisible="payment_method_code != 'jdf'" readonly="payment_method_code == 'jdf' and payment_token_id != False" required="payment_method_code == 'jdf'"/>
+                <field force_save="1" invisible="payment_method_code != 'jdf'" name="mobile" widget="phone"/>
+                <!-- <field name="card_type" attrs="{'invisible': [('payment_jdf', '=', False)]}"/> -->
+                <field name="cpn" force_save="1" placeholder="**" invisible="payment_method_code != 'jdf'" readonly="payment_method_code == 'jdf' and payment_token_id != False" required="payment_method_code == 'jdf'"/>
+                <field name="dbc_id" force_save="1" invisible="payment_method_code != 'jdf'" options="{'no_open': True, 'no_create': True}" readonly="payment_method_code == 'jdf' and payment_token_id != False" required="payment_method_code == 'jdf'"/>
+                <field name="save_token" force_save="1" invisible="payment_method_code != 'jdf' or (payment_method_code == 'jdf' and payment_token_id != False)"/>
+                <!-- </group> -->
+            </field>
+        </field>
+    </record>
+</odoo>

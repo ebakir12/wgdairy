@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="partner_manager_category" model="ir.module.category">
+            <field name="name">Partner Manager</field>
+            <field name="sequence">7</field>
+        </record>
+        <record id="product_manager_category" model="ir.module.category">
+            <field name="name">Product Manager</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="Create_customer" model="res.groups">
+            <field name="name">Create Customer</field>
+            <field name="category_id" ref="partner_manager_category"/>
+        </record>
+
+        <record id="finanial_approval" model="res.groups">
+            <field name="name">Financial Approval</field>
+            <field name="category_id" ref="partner_manager_category"/>
+        </record>
+
+        <record id="Create_product" model="res.groups">
+            <field name="name">Create Product</field>
+            <field name="category_id" ref="product_manager_category"/>
+        </record>
+
+        <record id="product_financial_approval" model="res.groups">
+            <field name="name">Financial Approval</field>
+            <field name="category_id" ref="product_manager_category"/>
+        </record>
+    </data>
+</odoo>
