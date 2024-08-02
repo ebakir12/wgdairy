@@ -4,6 +4,8 @@
 from odoo import api, fields, models, _
 from dateutil.relativedelta import relativedelta
 from datetime import datetime, timedelta
+import logging
+_logger = logging.getLogger(__name__)
 
 
 class ResPartner(models.Model):
@@ -16,7 +18,11 @@ class ResPartner(models.Model):
         date_before_month = date_now - relativedelta(months=1)
         next_month = date_now.replace(day=28) + timedelta(days=4)
         date_after_month = next_month - timedelta(days=next_month.day)
+        _logger.warning(res)
+        _logger.warning('date_before_month %s', date_before_month)
+        _logger.warning('date_before_month %s', date_after_month)
         res = res.filtered(lambda aml: aml.invoice_date >= date_before_month and aml.invoice_date <= date_after_month)
+        _logger.warning(res)
         return res
 
     def _get_invoices_to_print(self, options):
