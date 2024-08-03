@@ -20,13 +20,28 @@ class ResPartner(models.Model):
         date_after_month = next_month - timedelta(days=next_month.day)
         _logger.warning(res)
         _logger.warning('date_before_month %s', date_before_month)
-        _logger.warning('date_before_month %s', date_after_month)
+        _logger.warning('date_after_month %s', date_after_month)
         res = res.filtered(lambda aml: aml.invoice_date >= date_before_month and aml.invoice_date <= date_after_month)
         _logger.warning(res)
         return res
 
     def _get_invoices_to_print(self, options):
+        _logger.warning(options)
+        self.ensure_one()
+        if not options:
+            options = {}
         invoices_to_print = self._get_included_unreconciled_aml_ids().move_id.filtered(
             lambda l: l.is_invoice(include_receipts=True))
-        return invoices_to_print
+        _logger.warning(invoices_to_print)
+        
+        if options.get('manual_followup'):
+            _logger.warning('manual_followup')
+            # For manual reminders, only print invoices with the selected attachments
+            manual_result = invoices_to_print.filtered(lambda inv: inv.message_main_attachment_id.id in options.get('attachment_ids'))
+            _logger.warning(manual_result)
+            return result
+        result = invoices_to_print.filtered(lambda inv: inv.message_main_attachment_id)
+        _logger.warning(invoices_to_print)
+        return result
+
 
