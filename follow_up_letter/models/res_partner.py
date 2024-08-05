@@ -45,11 +45,10 @@ class ResPartner(models.Model):
             _logger.warning('manual_followup')
             # For manual reminders, only print invoices with the selected attachments
             manual_result = invoices_to_print.filtered(lambda inv: inv.message_main_attachment_id.id in options.get('attachment_ids'))
+            _logger.warning('manual_result')
             _logger.warning(manual_result)
-            return result
-        result = invoices_to_print.filtered(lambda inv: inv.message_main_attachment_id)
-        _logger.warning('final invoices to print')
-        _logger.warning(result)
-        return result
+            return manual_result
+        
+        return invoices_to_print
 
 
