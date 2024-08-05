@@ -18,14 +18,15 @@ class ResPartner(models.Model):
         date_before_month = date_now - relativedelta(months=1)
         next_month = date_now.replace(day=28) + timedelta(days=4)
         date_after_month = next_month - timedelta(days=next_month.day)
-        _logger.warning(res)
-        _logger.warning('date_before_month %s', date_before_month)
-        _logger.warning('date_after_month %s', date_after_month)
         res = res.filtered(lambda aml: aml.invoice_date >= date_before_month and aml.invoice_date <= date_after_month)
-        _logger.warning(res)
         return res
 
     def _get_invoices_to_print(self, options):
+        unreconciled_items = self._get_included_unreconciled_aml_ids()
+        _logger.warning(unreconciled_items)
+        invoices_to_print = unreconciled_items.move_id.filtered(lambda l: l.is_invoice(include_receipts=True))
+        _logger.warning(invoices_to_print)
+        return invoices_to_print
         _logger.warning('_get_invoices_to_print')
         _logger.warning(options)
         self.ensure_one()
