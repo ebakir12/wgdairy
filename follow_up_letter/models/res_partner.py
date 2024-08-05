@@ -26,12 +26,19 @@ class ResPartner(models.Model):
         return res
 
     def _get_invoices_to_print(self, options):
+        _logger.warning('_get_invoices_to_print')
         _logger.warning(options)
         self.ensure_one()
         if not options:
             options = {}
-        invoices_to_print = self._get_included_unreconciled_aml_ids().move_id.filtered(
+
+        invoices_to_print_old = self._get_included_unreconciled_aml_ids().move_id.filtered(
             lambda l: l.is_invoice(include_receipts=True))
+        _logger.warning('filtered invoices to print')
+        _logger.warning(invoices_to_print_old)
+
+        invoices_to_print = self._get_included_unreconciled_aml_ids()
+        _logger.warning('unfiltered invoices to print')
         _logger.warning(invoices_to_print)
         
         if options.get('manual_followup'):
@@ -41,7 +48,8 @@ class ResPartner(models.Model):
             _logger.warning(manual_result)
             return result
         result = invoices_to_print.filtered(lambda inv: inv.message_main_attachment_id)
-        _logger.warning(invoices_to_print)
+        _logger.warning('final invoices to print')
+        _logger.warning(result)
         return result
 
 
