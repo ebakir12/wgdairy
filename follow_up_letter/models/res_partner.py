@@ -29,8 +29,12 @@ class ResPartner(models.Model):
 
     def _get_invoices_to_print(self, options):
         _logger.warning('_get_invoices_to_print')
-        invoices_to_print = self._get_included_unreconciled_aml_ids().move_id.filtered(
-            lambda l: l.is_invoice(include_receipts=True))
+        _logger.warning('self')
+        _logger.warning(self)
+        _logger.warning('options')
+        _logger.warning(options)
+        invoices_to_print = self._get_included_unreconciled_aml_ids()
+        _logger.warning('invoices_to_print')
         _logger.warning(invoices_to_print)
         return invoices_to_print
 
