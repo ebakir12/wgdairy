@@ -12,6 +12,9 @@ class PurchaseOrder(models.Model):
             exist_product_list = []
             for line in purchase.order_line:
                 if line.product_id.id in exist_product_list:
+                    # Skip validation for note or section lines.
+                    if line.display_type in ('line_section', 'line_note'):
+                        continue
                     raise ValidationError(_('Product should be unique per line.'))
                 exist_product_list.append(line.product_id.id)
 
