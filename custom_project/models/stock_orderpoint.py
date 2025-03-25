@@ -15,7 +15,7 @@ class WarehouseOrderpointCustom(models.Model):
     _name = "stock.warehouse.orderpoint.custom"
 
     @api.model
-    def generate_orderpoints_from_services(self):
+    def get_datas(self):
 
         """Generate or update stock.warehouse.orderpoint records for each sale order from completed field services."""
         ServiceOrder = self.env["project.task"]  # Assuming field service uses project.task
@@ -49,8 +49,7 @@ class WarehouseOrderpointCustom(models.Model):
                     if existing_orderpoint:
                         # Update existing orderpoint qty_to_order
                         existing_orderpoint.qty_to_order += line.qty_delivered
-                        print(
-                            f"Updated Orderpoint for {product.name} (Sale Order: {sale.name}), new qty_to_order: {existing_orderpoint.qty_to_order}")
+
                     else:
                         # Create a new orderpoint for this sale order
                         Orderpoint.create({
@@ -63,13 +62,15 @@ class WarehouseOrderpointCustom(models.Model):
                             "qty_to_order": line.qty_delivered,
                             "qty_multiple": 1,
                         })
-                        print(
-                            f"Created Orderpoint for {product.name} (Sale Order: {sale.name}) with quantity {line.qty_delivered}")
+
 
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Replenishment"),
+            'name': _("Product Replenishment"),
             'res_model': 'stock.warehouse.orderpoint',
             'view_mode': 'list',
+            'views': [(self.env.ref('custom_project.view_warehouse_orderpoint_tree_fromfield').id, 'tree')],
+            'domain': [('order_id', '!=', False)]
+
         }
 

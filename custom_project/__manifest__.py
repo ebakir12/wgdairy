@@ -24,7 +24,8 @@ Long description of module's purpose
     'data': [
         'security/ir.model.access.csv',
         'views/project_project_view.xml',
-        'views/order_point.xml'
+        'views/order_point.xml',
+        # 'views/hide_snooze_button.xml'
     ],
 }
 
