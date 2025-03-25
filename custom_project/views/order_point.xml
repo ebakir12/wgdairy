@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+          <record id="action_generate_orderpoints_service" model="ir.actions.server">
+            <field name="name">stock.warehouse.orderpoint.custom</field>
+            <field name="model_id" ref="model_stock_warehouse_orderpoint_custom"/>
+            <field name="state">code</field>
+            <field name="code">model.generate_orderpoints_from_services()</field>
+        </record>
+
+        <!-- Create a new menu under Inventory -->
+        <menuitem id="menu_generate_orderpoints_service"
+                  name="Replenishment from Services"
+                  parent="industry_fsm.fsm_menu_planning"
+                  action="action_generate_orderpoints_service" sequence="150"
+        />
+
+        <!-- Define an action that calls a server action -->
+
+</odoo>
