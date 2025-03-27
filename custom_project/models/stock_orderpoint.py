@@ -32,7 +32,7 @@ class WarehouseOrderpointCustom(models.Model):
             sale = service.sale_order_id  # Get related sale order
 
             for line in sale.order_line:
-                if line.qty_delivered > 0:
+                if line.qty_delivered > 0 and not line.replenish_check:
                     product = line.product_id
 
                     # Find related warehouse
@@ -63,6 +63,8 @@ class WarehouseOrderpointCustom(models.Model):
                             "qty_multiple": 1,
                         })
 
+                    line.replenish_check = True
+
 
         return {
             'type': 'ir.actions.act_window',
@@ -70,7 +72,7 @@ class WarehouseOrderpointCustom(models.Model):
             'res_model': 'stock.warehouse.orderpoint',
             'view_mode': 'list',
             'views': [(self.env.ref('custom_project.view_warehouse_orderpoint_tree_fromfield').id, 'tree')],
-            'domain': [('order_id', '!=', False)]
+            'domain': [('order_id', '!=', False),('qty_to_order', '>', 0)]
 
         }
 
