@@ -29,41 +29,43 @@ class WarehouseOrderpointCustom(models.Model):
         ])
 
         for service in service_orders:
-            sale = service.sale_order_id  # Get related sale order
 
-            for line in sale.order_line:
-                if line.qty_delivered > 0 and not line.replenish_check:
-                    product = line.product_id
+            sale = self.env['sale.order'].search([('task_id', '=', service.id)])
+            for rec in sale:
 
-                    # Find related warehouse
-                    warehouse = sale.warehouse_id
+                for line in rec.order_line:
+                    if line.qty_delivered > 0 and not line.replenish_check:
+                        product = line.product_id
 
-                    # Check if an orderpoint already exists for this product, sale order, and location
-                    existing_orderpoint = Orderpoint.search([
-                        ("product_id", "=", product.id),
-                        ("location_id", "=", warehouse.lot_stock_id.id),
-                        ("company_id", "=", sale.company_id.id),
-                        ("order_id", "=", sale.id)
-                    ], limit=1)
+                        # Find related warehouse
+                        warehouse = rec.warehouse_id
 
-                    if existing_orderpoint:
-                        # Update existing orderpoint qty_to_order
-                        existing_orderpoint.qty_to_order = line.qty_delivered
+                        # Check if an orderpoint already exists for this product, sale order, and location
+                        existing_orderpoint = Orderpoint.search([
+                            ("product_id", "=", product.id),
+                            ("location_id", "=", warehouse.lot_stock_id.id),
+                            ("company_id", "=", rec.company_id.id),
+                            ("order_id", "=", rec.id)
+                        ], limit=1)
 
-                    else:
-                        # Create a new orderpoint for this sale order
-                        Orderpoint.create({
-                            "product_id": product.id,
-                            "location_id": warehouse.lot_stock_id.id,
-                            "company_id": sale.company_id.id,
-                            "order_id": sale.id,  # Ensure order-specific tracking
-                            "product_min_qty": 0,
-                            "product_max_qty": 0,
-                            "qty_to_order": line.qty_delivered,
-                            "qty_multiple": 1,
-                        })
+                        if existing_orderpoint:
+                            # Update existing orderpoint qty_to_order
+                            existing_orderpoint.qty_to_order = line.qty_delivered
 
-                    line.replenish_check = True
+                        else:
+                            # Create a new orderpoint for this sale order
+                            Orderpoint.create({
+                                "product_id": product.id,
+                                "location_id": warehouse.lot_stock_id.id,
+                                "company_id": sale.company_id.id,
+                                "order_id": rec.id,  # Ensure order-specific tracking
+                                "product_min_qty": 0,
+                                "product_max_qty": 0,
+                                "qty_to_order": line.qty_delivered,
+                                "qty_multiple": 1,
+                            })
+
+                        line.replenish_check = True
 
 
         return {
