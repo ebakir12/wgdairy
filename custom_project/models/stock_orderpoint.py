@@ -23,7 +23,7 @@ class WarehouseOrderpointCustom(models.Model):
 
         # Fetch completed field service orders linked to sale orders under 'Field Service' project
         service_orders = ServiceOrder.search([
-            ("stage_id.name", "=", 'Closed task or To Invoice'),
+            ("state", "=", 'done'),
             ("sale_order_id", "!=", False),
             ("project_id.name", "=", "Field Service")
         ])
@@ -36,7 +36,7 @@ class WarehouseOrderpointCustom(models.Model):
                     product = line.product_id
 
                     # Find related warehouse
-                    warehouse = sale.warehouse_id or self.env["stock.warehouse"].search([], limit=1)
+                    warehouse = sale.warehouse_id
 
                     # Check if an orderpoint already exists for this product, sale order, and location
                     existing_orderpoint = Orderpoint.search([
@@ -72,7 +72,7 @@ class WarehouseOrderpointCustom(models.Model):
             'res_model': 'stock.warehouse.orderpoint',
             'view_mode': 'list',
             'views': [(self.env.ref('custom_project.view_warehouse_orderpoint_tree_fromfield').id, 'tree')],
-            'domain': [('order_id', '!=', False),('qty_to_order', '>', 0)]
+            'domain': [('order_id', '!=', False),('qty_to_order', '!=', 0)]
 
         }
 
