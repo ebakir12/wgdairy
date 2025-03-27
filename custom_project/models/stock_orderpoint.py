@@ -48,7 +48,7 @@ class WarehouseOrderpointCustom(models.Model):
 
                     if existing_orderpoint:
                         # Update existing orderpoint qty_to_order
-                        existing_orderpoint.qty_to_order += line.qty_delivered
+                        existing_orderpoint.qty_to_order = line.qty_delivered
 
                     else:
                         # Create a new orderpoint for this sale order

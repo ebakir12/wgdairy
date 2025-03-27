@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','project','industry_fsm'],
+    'depends': ['base', 'project', 'industry_fsm'],
 
     # always loaded
     'data': [
@@ -27,5 +27,13 @@ Long description of module's purpose
         'views/order_point.xml',
         # 'views/hide_snooze_button.xml'
     ],
-}
 
+    'assets': {
+        'web.assets_backend': [
+            'custom_project/static/src/xml/hide_snooze_button.xml',
+            'custom_project/static/src/js/snooze.js',
+
+        ],
+    },
+
+}
