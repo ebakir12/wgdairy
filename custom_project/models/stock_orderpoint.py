@@ -23,7 +23,7 @@ class WarehouseOrderpointCustom(models.Model):
 
         # Fetch completed field service orders linked to sale orders under 'Field Service' project
         service_orders = ServiceOrder.search([
-            ("state", "=", 'done'),
+            ("state", "=", '1_done'),
             ("sale_order_id", "!=", False),
             ("project_id.name", "=", "Field Service")
         ])
