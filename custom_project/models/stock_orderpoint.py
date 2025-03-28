@@ -25,12 +25,14 @@ class WarehouseOrderpointCustom(models.Model):
         service_orders = ServiceOrder.search([
             ("state", "=", '1_done'),
             ("sale_order_id", "!=", False),
-            ("project_id.name", "=", "Field Service")
+            ("project_id.is_fsm", "=", True)
         ])
 
         for service in service_orders:
+            if service.id == 1593:
+                print('service.sale_order_id',service.sale_order_id)
 
-            sale = self.env['sale.order'].search([('task_id', '=', service.id)])
+            sale = service.sale_order_id
             for rec in sale:
 
                 for line in rec.order_line:
