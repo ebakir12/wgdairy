@@ -58,17 +58,19 @@ class WarehouseOrderpointCustom(models.Model):
 
                             line.replenish_check = True
                             line.replenish_quantity = line.qty_delivered
-                    else:
-                        if line.qty_delivered != line.replenish_quantity:
-                            existing_orderpoint = Orderpoint.search([
-                                ("product_id", "=", product.id),
-                                ("location_id", "=", warehouse.lot_stock_id.id),
-                                ("company_id", "=", rec.company_id.id),
-                                ("order_id", "=", rec.id)
-                            ], limit=1)
+                        else:
+                            product = line.product_id
+                            warehouse = rec.warehouse_id
+                            if line.qty_delivered != line.replenish_quantity:
+                                existing_orderpoint = Orderpoint.search([
+                                    ("product_id", "=", product.id),
+                                    ("location_id", "=", warehouse.lot_stock_id.id),
+                                    ("company_id", "=", rec.company_id.id),
+                                    ("order_id", "=", rec.id)
+                                ], limit=1)
 
-                            if existing_orderpoint:
-                                existing_orderpoint.qty_to_order = line.qty_delivered - line.replenish_quantity
+                                if existing_orderpoint:
+                                    existing_orderpoint.qty_to_order = line.qty_delivered - line.replenish_quantity
 
                     # Create a new orderpoint for this sale order
 
