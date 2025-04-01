@@ -1,5 +1,6 @@
 from odoo import models, fields, api, _
 
+
 class WarehouseOrderpoint(models.Model):
     _inherit = "stock.warehouse.orderpoint"
 
@@ -10,6 +11,7 @@ class WarehouseOrderpoint(models.Model):
         ('product_location_check', 'UNIQUE(product_id, location_id, company_id, order_id)',
          'A replenishment rule already exists for this product at this location for this order.')
     ]
+
 
 class WarehouseOrderpointCustom(models.Model):
     _name = "stock.warehouse.orderpoint.custom"
@@ -30,32 +32,19 @@ class WarehouseOrderpointCustom(models.Model):
 
         for service in service_orders:
             if service.id == 1593:
-                print('service.sale_order_id',service.sale_order_id)
+                print('service.sale_order_id', service.sale_order_id)
 
             sale = service.sale_order_id
             for rec in sale:
 
                 for line in rec.order_line:
-                    if line.qty_delivered > 0 and not line.replenish_check:
-                        product = line.product_id
+                    if line.qty_delivered > 0:
+                        if not line.replenish_check:
+                            product = line.product_id
 
-                        # Find related warehouse
-                        warehouse = rec.warehouse_id
+                            # Find related warehouse
+                            warehouse = rec.warehouse_id
 
-                        # Check if an orderpoint already exists for this product, sale order, and location
-                        existing_orderpoint = Orderpoint.search([
-                            ("product_id", "=", product.id),
-                            ("location_id", "=", warehouse.lot_stock_id.id),
-                            ("company_id", "=", rec.company_id.id),
-                            ("order_id", "=", rec.id)
-                        ], limit=1)
-
-                        if existing_orderpoint:
-                            # Update existing orderpoint qty_to_order
-                            existing_orderpoint.qty_to_order = line.qty_delivered
-
-                        else:
-                            # Create a new orderpoint for this sale order
                             Orderpoint.create({
                                 "product_id": product.id,
                                 "location_id": warehouse.lot_stock_id.id,
@@ -67,8 +56,21 @@ class WarehouseOrderpointCustom(models.Model):
                                 "qty_multiple": 1,
                             })
 
-                        line.replenish_check = True
+                            line.replenish_check = True
+                            line.replenish_quantity = line.qty_delivered
+                    else:
+                        if line.qty_delivered != line.replenish_quantity:
+                            existing_orderpoint = Orderpoint.search([
+                                ("product_id", "=", product.id),
+                                ("location_id", "=", warehouse.lot_stock_id.id),
+                                ("company_id", "=", rec.company_id.id),
+                                ("order_id", "=", rec.id)
+                            ], limit=1)
 
+                            if existing_orderpoint:
+                                existing_orderpoint.qty_to_order = line.qty_delivered - line.replenish_quantity
+
+                    # Create a new orderpoint for this sale order
 
         return {
             'type': 'ir.actions.act_window',
@@ -76,7 +78,6 @@ class WarehouseOrderpointCustom(models.Model):
             'res_model': 'stock.warehouse.orderpoint',
             'view_mode': 'list',
             'views': [(self.env.ref('custom_project.view_warehouse_orderpoint_tree_fromfield').id, 'tree')],
-            'domain': [('order_id', '!=', False),('qty_to_order', '!=', 0)]
+            'domain': [('order_id', '!=', False), ('qty_to_order', '!=', 0)]
 
         }
-
