@@ -69,7 +69,10 @@ class WarehouseOrderpointCustom(models.Model):
                                     ("order_id", "=", rec.id)
                                 ], limit=1)
 
+
+
                                 if existing_orderpoint:
+                                    line.replenish_quantity = line.qty_delivered
                                     existing_orderpoint.qty_to_order = line.qty_delivered - line.replenish_quantity
 
                     # Create a new orderpoint for this sale order
