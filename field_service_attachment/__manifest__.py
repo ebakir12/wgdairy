@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 {
-    'name': "custom_project",
+    'name': "field_service_attachment",
 
     'summary': "Short (1 phrase/line) summary of the module's purpose",
 
@@ -18,22 +18,12 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'project', 'industry_fsm'],
+    'depends': ['base','project'],
 
     # always loaded
     'data': [
-        'security/ir.model.access.csv',
+        # 'security/ir.model.access.csv',
         'views/project_project_view.xml',
-        'views/order_point.xml',
-        # 'views/hide_snooze_button.xml'
     ],
-
-    'assets': {
-        'web.assets_backend': [
-            'custom_project/static/src/xml/hide_snooze_button.xml',
-            'custom_project/static/src/js/snooze.js',
-
-        ],
-    },
-
 }
+
