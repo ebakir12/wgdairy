@@ -88,6 +88,7 @@ class WarehouseOrderpointCustom(models.Model):
                                     "product_max_qty": 0,
                                     "qty_to_order": line.qty_delivered,
                                     "qty_multiple": 1,
+                                    'trigger': 'manual'
                                 })
 
                             line.replenish_check = True
