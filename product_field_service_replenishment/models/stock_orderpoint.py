@@ -78,6 +78,7 @@ class WarehouseOrderpointCustom(models.Model):
 
                             if existing_orderpoint:
                                 existing_orderpoint.qty_to_order = line.qty_delivered
+                                existing_orderpoint.trigger = 'manual'
                             else:
                                 Orderpoint.create({
                                     "product_id": product.id,
