@@ -78,7 +78,7 @@ class WarehouseOrderpointCustom(models.Model):
 
                             if existing_orderpoint:
 
-                                existing_orderpoint.product_min_qty = line.qty_delivered + existing_orderpoint.qty_forcast
+                                existing_orderpoint.product_min_qty = line.qty_delivered + existing_orderpoint.qty_forecast
                             else:
                                 order_point = Orderpoint.create({
                                     "product_id": product.id,
@@ -94,7 +94,7 @@ class WarehouseOrderpointCustom(models.Model):
                                     'supplier_id': supplier_info.id if supplier_info else False,
 
                                 })
-                                order_point.product_min_qty = line.qty_delivered + order_point.qty_forcast
+                                order_point.product_min_qty = line.qty_delivered + order_point.qty_forecast
 
                             line.replenish_check = True
                             line.replenish_quantity = line.qty_delivered
