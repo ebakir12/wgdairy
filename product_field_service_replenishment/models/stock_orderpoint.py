@@ -49,6 +49,7 @@ class WarehouseOrderpointCustom(models.Model):
         ServiceOrder = self.env["project.task"]  # Assuming field service uses project.task
         Orderpoint = self.env["stock.warehouse.orderpoint"]
 
+
         # Fetch completed field service orders linked to sale orders under 'Field Service' project
         service_orders = ServiceOrder.search([
             ("state", "=", '1_done'),
@@ -57,8 +58,6 @@ class WarehouseOrderpointCustom(models.Model):
         ])
 
         for service in service_orders:
-            if service.id == 1593:
-                print('service.sale_order_id', service.sale_order_id)
 
             sale = service.sale_order_id
             for rec in sale:
@@ -68,6 +67,7 @@ class WarehouseOrderpointCustom(models.Model):
                         if not line.replenish_check:
                             product = line.product_id
                             warehouse = rec.warehouse_id
+                            supplier_info = line.product_id.seller_ids and line.product_id.seller_ids[0] or False
 
                             existing_orderpoint = Orderpoint.search([
                                 ("product_id", "=", product.id),
@@ -77,19 +77,30 @@ class WarehouseOrderpointCustom(models.Model):
                             ], limit=1)
 
                             if existing_orderpoint:
-                                existing_orderpoint.qty_to_order = line.qty_delivered
-                                existing_orderpoint.trigger = 'manual'
+
+                                existing_orderpoint.write({
+                                    "product_min_qty": line.qty_delivered,
+                                    "product_max_qty": 0,
+                                    "qty_to_order": line.qty_delivered,
+                                    'trigger': 'manual',
+                                    'partner_id': supplier_info.partner_id.id if supplier_info else False,
+                                    'supplier_id': supplier_info.id if supplier_info else False,
+
+                                })
                             else:
                                 Orderpoint.create({
                                     "product_id": product.id,
                                     "location_id": warehouse.lot_stock_id.id,
                                     "company_id": sale.company_id.id,
                                     "order_id": rec.id,  # Ensure order-specific tracking
-                                    "product_min_qty": 0,
+                                    "product_min_qty": line.qty_delivered,
                                     "product_max_qty": 0,
                                     "qty_to_order": line.qty_delivered,
                                     "qty_multiple": 1,
-                                    'trigger': 'manual'
+                                    'trigger': 'manual',
+                                    'partner_id': supplier_info.partner_id.id if supplier_info else False,
+                                    'supplier_id': supplier_info.id if supplier_info else False,
+
                                 })
 
                             line.replenish_check = True
@@ -104,6 +115,6 @@ class WarehouseOrderpointCustom(models.Model):
             'view_mode': 'list',
             'views': [(self.env.ref('product_field_service_replenishment.view_warehouse_orderpoint_tree_fromfield').id,
                        'tree')],
-            'domain': [('order_id', '!=', False)]
+            'domain': [('order_id', '!=', False), ('qty_to_order', '!=', 0)]
 
         }
