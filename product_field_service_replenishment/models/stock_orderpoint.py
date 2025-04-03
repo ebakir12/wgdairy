@@ -104,6 +104,6 @@ class WarehouseOrderpointCustom(models.Model):
             'view_mode': 'list',
             'views': [(self.env.ref('product_field_service_replenishment.view_warehouse_orderpoint_tree_fromfield').id,
                        'tree')],
-            'domain': [('order_id', '!=', False), ('qty_to_order', '!=', 0)]
+            'domain': [('order_id', '!=', False)]
 
         }
