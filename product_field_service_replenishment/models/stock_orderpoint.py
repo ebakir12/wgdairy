@@ -78,17 +78,9 @@ class WarehouseOrderpointCustom(models.Model):
 
                             if existing_orderpoint:
 
-                                existing_orderpoint.write({
-                                    "product_min_qty": line.qty_delivered,
-                                    "product_max_qty": 0,
-                                    "qty_to_order": line.qty_delivered,
-                                    'trigger': 'manual',
-                                    'partner_id': supplier_info.partner_id.id if supplier_info else False,
-                                    'supplier_id': supplier_info.id if supplier_info else False,
-
-                                })
+                                existing_orderpoint.product_min_qty = line.qty_delivered + existing_orderpoint.qty_forcast
                             else:
-                                Orderpoint.create({
+                                order_point = Orderpoint.create({
                                     "product_id": product.id,
                                     "location_id": warehouse.lot_stock_id.id,
                                     "company_id": sale.company_id.id,
@@ -102,6 +94,7 @@ class WarehouseOrderpointCustom(models.Model):
                                     'supplier_id': supplier_info.id if supplier_info else False,
 
                                 })
+                                order_point.product_min_qty = line.qty_delivered + order_point.qty_forcast
 
                             line.replenish_check = True
                             line.replenish_quantity = line.qty_delivered
