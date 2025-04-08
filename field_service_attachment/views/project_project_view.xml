@@ -1,0 +1,14 @@
+<odoo>
+    <record model="ir.ui.view" id="view_task_form2_inherited_att">
+        <field name="name">project.task.form.inherited.att</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='extra_info']" position="after">
+                <page string="Attachments">
+                    <field name="document_attachment_ids" widget="many2many_binary" string="Attach a file"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
