@@ -49,7 +49,6 @@ class WarehouseOrderpointCustom(models.Model):
         ServiceOrder = self.env["project.task"]  # Assuming field service uses project.task
         Orderpoint = self.env["stock.warehouse.orderpoint"]
 
-
         # Fetch completed field service orders linked to sale orders under 'Field Service' project
         service_orders = ServiceOrder.search([
             ("state", "=", '1_done'),
@@ -63,7 +62,7 @@ class WarehouseOrderpointCustom(models.Model):
             for rec in sale:
 
                 for line in rec.order_line:
-                    if line.qty_delivered > 0:
+                    if line.qty_delivered > 0 and line.product_id.detailed_type == 'product':
                         if not line.replenish_check:
                             product = line.product_id
                             warehouse = rec.warehouse_id
@@ -108,6 +107,7 @@ class WarehouseOrderpointCustom(models.Model):
             'view_mode': 'list',
             'views': [(self.env.ref('product_field_service_replenishment.view_warehouse_orderpoint_tree_fromfield').id,
                        'tree')],
-            'domain': [('order_id', '!=', False), ('qty_to_order', '!=', 0)]
+            'domain': [('order_id', '!=', False), ('qty_to_order', '!=', 0),
+                       ('product_id.detailed_type', '=', 'product')]
 
         }
