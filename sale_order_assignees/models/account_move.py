@@ -4,7 +4,7 @@ from odoo import models, fields, api
 class AccountMove(models.Model):
     _inherit = "account.move"
 
-    task_user_ids = fields.Many2many("res.users", "Assignee", store=True)
+    task_user_ids = fields.Many2many("res.users", "Assignee", store=True, readonly=True)
 
     @api.model
     def create(self, vals):

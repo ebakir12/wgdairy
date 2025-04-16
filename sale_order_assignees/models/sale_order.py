@@ -9,7 +9,7 @@ class SaleOrder(models.Model):
         string="Task Assignees",
         compute="_compute_task_user_ids",
         store=True,
-        readonly=False,
+        readonly=True,
     )
 
     @api.depends("tasks_ids.user_ids")
