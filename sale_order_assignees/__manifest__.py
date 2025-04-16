@@ -6,8 +6,8 @@
     "description": """
         This module adds a new custom field before the Sales Team field in the Sales Order "Other Info" tab.
     """,
-    "website": "http://bitsera-solutions.com",
-    "depends": ["sale", "project", "sale_project", "account"],
+    "website": "https://connectedgateway.com/",
+    "depends": ["base", "sale", "project", "sale_project", "account"],
     "data": [
         "views/sale_order_views.xml",
         "views/account_move_views.xml",
