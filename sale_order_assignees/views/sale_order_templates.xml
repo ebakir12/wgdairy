@@ -12,7 +12,7 @@
 
         <xpath expr="//div[@id='informations']//div[span[@t-field='doc.user_id']]" position="after">
             <div t-if="doc.task_user_ids" class="col-auto col-3 mw-100 mb-2">
-                <strong>Assignees:</strong><br/>
+                <strong>Service Assignees:</strong><br/>
                 <t t-foreach="doc.task_user_ids" t-as="user">
                     <span t-out="user.name"/><br/>
                 </t>
