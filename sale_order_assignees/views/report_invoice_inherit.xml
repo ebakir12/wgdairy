@@ -6,7 +6,7 @@
             <xpath expr="//div[@id='informations']//div[@name='origin']" position="after">
                 <t t-if="o.task_user_ids">
                     <div t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'} mb-2">
-                        <strong>Service Assignees:</strong><br/>
+                        <strong>Service Assignee:</strong><br/>
                         <t t-foreach="o.task_user_ids" t-as="user">
                             <span t-out="user.name"/><br/>
                         </t>

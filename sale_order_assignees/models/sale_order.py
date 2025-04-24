@@ -6,7 +6,7 @@ class SaleOrder(models.Model):
 
     task_user_ids = fields.Many2many(
         "res.users",
-        string="Service Assignees",
+        string="Service Assignee",
         compute="_compute_task_user_ids",
         store=True,
         readonly=True,

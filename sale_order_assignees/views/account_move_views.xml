@@ -10,7 +10,7 @@
             <field name="inherit_id" ref="account.view_move_form" />
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='invoice_user_id']" position="before">
-                    <field name="task_user_ids" widget="many2many_avatar_user" readonly="1" invisible="not task_user_ids"/>
+                    <field name="task_user_ids" string="Service Assignee" widget="many2many_avatar_user" readonly="1" invisible="not task_user_ids"/>
                 </xpath>
 
             </field>
