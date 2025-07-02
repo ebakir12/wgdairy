@@ -1,4 +1,4 @@
-from odoo import api, fields, models, _
+from odoo import api, fields, models, exceptions, _
 
 from odoo.exceptions import ValidationError, UserError
 
@@ -69,45 +69,11 @@ class SaleOrder(models.Model):
                 }
                 return view_tree
 
-    def _validate_analytic_distribution(self):
-        """Validate that all order lines have analytic distribution with location"""
-        for line in self.order_line:
-            # Skip section and note lines as they don't require analytic distribution
-            if line.display_type in ("line_section", "line_note"):
-                continue
-
-            # Get product name for error message, handle cases where product might not have a name
-            product_name = (
-                line.product_id.name
-                if line.product_id and line.product_id.name
-                else line.name or "Unknown Product"
-            )
-
-            if not line.analytic_distribution:
-                raise ValidationError(
-                    _(
-                        'Order line "%s" must have analytic distribution configured. Please set the analytic distribution for this line and save the order before confirming.'
-                    )
-                    % product_name
-                )
-
-            # Check if any analytic account in the distribution has empty or zero percentage
-            has_valid_location = False
-            for account_id, percentage in line.analytic_distribution.items():
-                if percentage and percentage > 0:
-                    has_valid_location = True
-                    break
-
-            if not has_valid_location:
-                raise ValidationError(
-                    _(
-                        'Order line "%s" must have a valid location/branch assigned in analytic distribution with percentage greater than 0.'
-                    )
-                    % product_name
-                )
-
     def action_return_and_credit_note(self):
-        self._validate_analytic_distribution()
+        # Validate analytic distribution before processing return
+        for line in self.order_line:
+            if hasattr(line, "_validate_distribution"):
+                line.with_context(validate_analytic=True)._validate_distribution()
 
         stock_picking = self.picking_ids[0]
         return {
@@ -120,6 +86,7 @@ class SaleOrder(models.Model):
                 "default_sale_id": self.id,
                 "default_location_id": stock_picking.location_id.id,
                 "default_picking_id": stock_picking.id,
+                "validate_analytic": True,  # Add this context
             },
         }
 
