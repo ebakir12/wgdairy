@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_cancel']" position="after">
                 <field name="is_delivered" invisible="1" />
-                <button name="action_return_and_credit_note" string="return and credit note" type="object" class="oe_highlight" invisible="is_delivered != True or state != 'sale' or is_srvice != True"/>
+                <button name="action_return_and_credit_note" string="Return &amp; Credit" type="object" class="oe_highlight" invisible="is_delivered != True or state != 'sale' or is_srvice != True"/>
                 <field name="is_srvice" invisible="1"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
