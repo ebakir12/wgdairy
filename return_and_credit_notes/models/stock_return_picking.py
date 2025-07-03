@@ -9,83 +9,78 @@ class StockReturnPicking(models.TransientModel):
     sale_id = fields.Many2one("sale.order")
 
     def create_returns(self):
-        # Validate analytic distribution on sale order lines first
         if self.sale_id:
             for line in self.sale_id.order_line:
-                try:
-                    line.with_context(validate_analytic=True)._validate_distribution(
-                        company_id=self.sale_id.company_id.id,
-                        product=line.product_id.id,
-                        account=(
-                            line.account_id.id if hasattr(line, "account_id") else False
-                        ),
-                        business_domain="invoice",
-                    )
-                except exceptions.ValidationError as e:
-                    raise exceptions.ValidationError(
-                        _("One or more lines require a 100% analytic distribution.")
-                    ) from e
+                if line.display_type:
+                    continue
 
-        result = super(StockReturnPicking, self).create_returns()
-        account_move = self.env["account.move"].sudo()
-        res = []
+                line.with_context(validate_analytic=True)._validate_distribution(
+                    company_id=self.sale_id.company_id.id,
+                    product=line.product_id.id,
+                    account=(
+                        line.account_id.id if hasattr(line, "account_id") else False
+                    ),
+                    business_domain="invoice",
+                )
 
-        if self.sale_id:
-            # Create credit note lines
-            for line in self.product_return_moves:
-                # Validate quantities
+            for rec in self.product_return_moves:
                 for sale_line in self.sale_id.order_line:
                     if (
-                        line.product_id.product_tmpl_id.id
+                        rec.product_id.product_tmpl_id.id
                         == sale_line.product_template_id.id
                     ):
-                        if line.quantity > sale_line.qty_delivered:
+                        if rec.quantity > sale_line.qty_delivered:
                             raise ValidationError(
-                                "The returned quantity cannot exceed delivered quantity"
+                                "the returned quantity more than delivered quantity"
                             )
 
-                        # Reduce delivered quantity to prevent re-invoicing
-                        sale_line.qty_delivered -= line.quantity
-                        sale_line.qty_invoiced -= line.quantity
+        result = super(StockReturnPicking, self).create_returns()
 
-                res.append(
-                    (
-                        0,
-                        0,
+        if self.sale_id:
+            invoice_lines = []
+            for line in self.product_return_moves:
+                sale_line = self.sale_id.order_line.filtered(
+                    lambda sl: sl.product_id.product_tmpl_id.id
+                    == line.product_id.product_tmpl_id.id
+                )[:1]
+
+                if sale_line:
+                    invoice_lines.append(
+                        (
+                            0,
+                            0,
+                            {
+                                "product_id": line.product_id.id,
+                                "quantity": line.quantity,
+                                "product_uom_id": line.uom_id.id,
+                                "price_unit": sale_line.price_unit,
+                                "discount": sale_line.discount,
+                                "tax_ids": [(6, 0, sale_line.tax_id.ids)],
+                                "sale_line_ids": [(4, sale_line.id)],
+                                "analytic_distribution": sale_line.analytic_distribution,
+                            },
+                        )
+                    )
+
+            if invoice_lines:
+                credit_note = (
+                    self.env["account.move"]
+                    .sudo()
+                    .create(
                         {
-                            "product_id": line.product_id.id,
-                            "quantity": line.quantity,
-                            "product_uom_id": line.uom_id.id,
-                            "price_unit": line.product_id.lst_price,
-                        },
+                            "move_type": "out_refund",
+                            "partner_id": self.sale_id.partner_id.id,
+                            "invoice_date": fields.Date.today(),
+                            "invoice_date_due": fields.Date.today(),
+                            "invoice_line_ids": invoice_lines,
+                            "ref": f"Return of {self.sale_id.name}",
+                            "invoice_origin": self.sale_id.name,
+                        }
                     )
                 )
 
-            # Create credit note
-            record = account_move.create(
-                {
-                    "move_type": "out_refund",
-                    "partner_id": self.sale_id.partner_id.id,
-                    "invoice_date": fields.Date.today(),
-                    "invoice_date_due": fields.Date.today(),
-                    "invoice_line_ids": res,
-                    "sale_order_id": self.sale_id.id,
-                }
-            )
+                credit_note.action_post()
 
-            # Process the return picking
-            for rec in self.product_return_moves:
-                for line in self.sale_id.picking_ids.filtered(
-                    lambda picking: picking.state != "done"
-                ).move_line_ids_without_package:
-                    if rec.product_id.id == line.product_id.id:
-                        line.qty_done = rec.quantity
-
-            self.sale_id.picking_ids.filtered(
-                lambda picking: picking.state != "done"
-            ).button_validate()
-
-            record.action_post()
-            self.sale_id.account_move_ids = [(6, 0, record.ids)]
+                self.sale_id.write({"invoice_ids": [(4, credit_note.id)]})
 
         return result
