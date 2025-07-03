@@ -8,8 +8,10 @@ class SaleOrder(models.Model):
 
     def action_confirm_so(self):
         for order in self:
-            # Trigger analytic distribution validation before confirming
             for line in order.order_line:
+                if line.display_type:
+                    continue
+
                 line.with_context(validate_analytic=True)._validate_distribution(
                     company_id=order.company_id.id,
                     product=line.product_id.id,
