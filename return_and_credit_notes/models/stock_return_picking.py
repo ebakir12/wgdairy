@@ -34,6 +34,7 @@ class StockReturnPicking(models.TransientModel):
                     "name": sale_line.name,
                     "account_id": sale_line.product_id.property_account_income_id.id
                     or sale_line.product_id.categ_id.property_account_income_categ_id.id,
+                    "sale_line_ids": [(4, sale_line.id)],  # Link to original sale line
                 }
 
                 if sale_line.analytic_distribution:
@@ -55,7 +56,7 @@ class StockReturnPicking(models.TransientModel):
                 "invoice_date": fields.Date.today(),
                 "invoice_date_due": fields.Date.today(),
                 "invoice_line_ids": invoice_lines,
-                "sale_order_id": self.sale_id.id,
+                "invoice_origin": self.sale_id.name,  # Link to original sale order
                 "ref": f"Return for {self.sale_id.name}",
             }
         )
@@ -64,7 +65,8 @@ class StockReturnPicking(models.TransientModel):
 
         credit_note.action_post()
 
-        self.sale_id.account_move_ids = [(4, credit_note.id)]
+        # Link the credit note to the sale order
+        self.sale_id.write({"account_move_ids": [(4, credit_note.id)]})
 
         return credit_note
 
