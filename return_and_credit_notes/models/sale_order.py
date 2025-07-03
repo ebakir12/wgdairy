@@ -1,6 +1,5 @@
 from odoo import api, fields, models, exceptions, _
 
-# /home/shoukr/odoo17/wgdairy16/return_and_credit_notes/models/sale_order.py
 from odoo.exceptions import ValidationError, UserError
 
 
