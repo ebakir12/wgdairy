@@ -1,5 +1,6 @@
 from odoo import api, fields, models, exceptions, _
 
+# /home/shoukr/odoo17/wgdairy16/return_and_credit_notes/models/sale_order.py
 from odoo.exceptions import ValidationError, UserError
 
 
@@ -70,11 +71,6 @@ class SaleOrder(models.Model):
                 return view_tree
 
     def action_return_and_credit_note(self):
-        # Validate analytic distribution before processing return
-        for line in self.order_line:
-            if hasattr(line, "_validate_distribution"):
-                line.with_context(validate_analytic=True)._validate_distribution()
-
         stock_picking = self.picking_ids[0]
         return {
             "name": _("Reverse Transfer"),
@@ -86,7 +82,6 @@ class SaleOrder(models.Model):
                 "default_sale_id": self.id,
                 "default_location_id": stock_picking.location_id.id,
                 "default_picking_id": stock_picking.id,
-                "validate_analytic": True,  # Add this context
             },
         }
 
