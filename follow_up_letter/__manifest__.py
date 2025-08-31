@@ -11,6 +11,7 @@
     'sequence': 1,
     'depends': [
         'base',
+        'account',
         'account_followup'
     ],
     'data': [
