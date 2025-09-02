@@ -17,8 +17,8 @@
 
         <template id="template_followup_report_inherit" inherit_id="account_followup.template_followup_report">
             <!-- Hides the letter -->
-            <xpath expr="//t[@t-set='report_summary']" position="replace">
-                <p style="display:none"></p>
+            <xpath expr="//t[@t-set='report_summary']" position="after">
+                <t t-set="report_summary" t-value="False"/>
             </xpath>
             <!-- Hides text `Pending invoices` -->
             <xpath expr="//div[hasclass('o_account_reports_header')]" position="replace">
