@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_report_purchase_order_line_form" model="ir.ui.view">
+        <field name="name">Purchase Order Lines</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <group>
+                        <group string="Order Info">
+                            <field name="order_id" string="Order Reference" />
+                            <field name="partner_id" string="Supplier" />
+                            <field name="date_order"/>
+                        </group>
+                        <group string="Product">
+                            <field name="product_id"/>
+                            <field name="product_categ_id"/>
+                            <field name="product_uom_qty" string="Ordered Quantity" />
+                        </group>
+                        <group string="Prices">
+                            <field name="price_unit"/>
+                            <field name="price_total"/>
+                            <field name="taxes_id" widget="many2many_tags"/>
+                            <field name="expected_bills_amount"/>
+                        </group>
+                        <group string="Quantities">
+                            <field name="qty_received"/>
+                            <field name="qty_to_received"/>
+                            <field name="qty_invoiced"/>
+                            <field name="qty_to_invoice" string="Quantity to Bill" />
+                        </group>
+                        <group string="Status">
+                            <field name="receipt_status"/>
+                            <field name="invoice_status"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_report_purchase_order_line_tree" model="ir.ui.view">
+        <field name="name">Purchase Order Lines</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="order_id" string="Order Reference" />
+                <field name="partner_id" string="Supplier" />
+                <field name="date_order"/>
+                <field name="product_id"/>
+                <field name="product_categ_id" optional="hide"/>
+                <field name="product_uom_qty" string="Ordered Quantity" />
+                <field name="qty_received" optional="show"/>
+                <field name="qty_to_received" optional="hide"/>
+                <field name="qty_invoiced" optional="show"/>
+                <field name="qty_to_invoice" string="Quantity to Bill" optional="hide"/>
+                <field name="price_unit" widget="monetary"/>
+                <field name="price_total" widget="monetary" optional="hide"/>
+                <field name="expected_bills_amount" widget="monetary" optional="hide"/>
+                <field name="taxes_id" widget="many2many_tags"/>
+                <field name="receipt_status" decoration-success="invoice_status == 'full'" decoration-warning="invoice_status == 'partial'" widget="badge" optional="show"/>
+                <field name="invoice_status" decoration-success="invoice_status == 'invoiced'" decoration-info="invoice_status == 'to invoice'" widget="badge" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="wg_report_view_purchase_order_line_filter_inherit" model="ir.ui.view">
+        <field name="name">wg.report.view.purchase.order.line.filter.inherit</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase.purchase_order_line_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="product_categ_id" operator="child_of"/>
+                <field name="product_uom_qty" string="Ordered Quantity" />
+                <field name="qty_received"/>
+                <field name="qty_invoiced"/>
+                <field name="price_unit"/>
+                <field name="price_total"/>
+                <field name="qty_to_received"/>
+                <field name="qty_to_invoice" string="Quantity to Bill" />
+                <field name="expected_bills_amount"/>
+                <field name="receipt_status"/>
+                <field name="invoice_status"/>
+            </xpath>
+            <xpath expr="//filter[last()]" position="after">
+                <separator/>
+                <filter string="Order date" name="filter_date_order" date="date_order"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//group/filter[last()]" position="after">
+                <separator/>
+                    <filter string="Order date" name="groupby_date_order" context="{'group_by': 'date_order'}"/>
+                    <filter string="Product Category" name="groupby_product_categ_id" context="{'group_by': 'product_categ_id'}"/>
+                <separator/>
+                    <filter string="Delivery Status" name="groupby_receipt_status" context="{'group_by': 'receipt_status'}"/>
+                    <filter string="Invoice Status" name="groupby_invoice_status" context="{'group_by': 'invoice_status'}"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="string">Supplier</attribute>
+            </xpath>
+            <xpath expr="//filter[@name='groupby_supplier']" position="attributes">
+                <attribute name="string">Supplier</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_report_purchase_order_line" model="ir.actions.act_window">
+        <field name="name">Purchase Order Line Report</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_report_purchase_order_line_tree"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_report_purchase_order_line_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_report_purchase_order_line_form')})]"/>
+    </record>
+
+    <menuitem id="menu_report_purchase_order_lines"
+              name="Purchase Order Lines"
+              action="action_report_purchase_order_line"
+              parent="purchase.menu_procurement_management"
+              sequence="7"/>
+
+</odoo>
