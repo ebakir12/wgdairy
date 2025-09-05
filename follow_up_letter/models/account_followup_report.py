@@ -1,5 +1,4 @@
-from odoo import models, fields, api
-from odoo.tools.translate import _
+from odoo import models, fields, api, _
 from odoo.tools.misc import format_date, get_lang
 
 import logging
@@ -14,3 +13,10 @@ class AccountFollowupReport(models.AbstractModel):
         res['report_summary'] = ""
         res['report_title'] = "Statement"
         return res
+    
+    def _get_followup_report_columns_name(self):
+        columns = super()._get_followup_report_columns_name()
+        for column in columns:
+            if column["name"] == _("Total Due"):
+                column["style"] = column["style"] + " min-width: 140px;" 
+        return columns
