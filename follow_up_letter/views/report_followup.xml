@@ -1,5 +1,6 @@
 <odoo>
     <data>
+
         <template id="report_followup_print_all_inherit" inherit_id="account_followup.report_followup_print_all">
             <!-- Display a list of pending invoices below the summary after the foreach -->
             <xpath expr="//t/t[2]" position="after">
@@ -27,17 +28,20 @@
 
         <template id="template_followup_report_inherit" inherit_id="account_followup.template_followup_report">
             <!-- Hides the letter -->
-            <xpath expr="//t[@t-set='report_summary']" position="replace">
-                <p style="display:none"></p>
+            <xpath expr="//t[@t-set='report_summary']" position="after">
+                <t t-set="report_summary" t-value="False"/>
             </xpath>
             <!-- Hides text `Pending invoices` -->
-            <xpath expr="//div[hasclass('o_account_reports_header')]" position="replace">
-                <p style="display:none"></p>
+            <xpath expr="//div[hasclass('o_account_reports_header')]//h2" position="replace">
+                <h6>
+                    <span style="color: white;">Pending Invoices</span>
+                </h6>
             </xpath>
             <!-- Ensure a page break is added after the report summary -->
             <xpath expr="//div[hasclass('o_account_reports_body')]" position="after">
                 <div style="page-break-after: always;"/>
             </xpath>
         </template>
+
     </data>
 </odoo>
