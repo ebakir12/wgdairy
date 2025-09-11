@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_report_sale_order_line_form" model="ir.ui.view">
+        <field name="name">Sale Order Lines</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="salesman_id" invisible="1"/>
+                    <group>
+                        <group string="Order Info">
+                            <field name="order_id" string="Order" />
+                            <field name="order_partner_id"/>
+                            <field name="order_date_order"/>
+                        </group>
+                        <group string="Product">
+                            <field name="product_id"/>
+                            <field name="product_categ_id"/>
+                            <field name="product_uom_qty" string="Ordered Quantity" />
+                        </group>
+                        <group string="Prices">
+                            <field name="price_unit"/>
+                            <field name="price_total"/>
+                            <field name="tax_id" widget="many2many_tags"/>
+                            <field name="expected_invoice_amount"/>
+                        </group>
+                        <group string="Quantities">
+                            <field name="qty_delivered" string="Delivered Quantity" />
+                            <field name="qty_to_delivered"/>
+                            <field name="qty_invoiced"/>
+                            <field name="qty_to_invoice"/>
+                        </group>
+                        <group string="Status">
+                            <field name="delivery_status"/>
+                            <field name="invoice_status"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_report_sale_order_line_tree" model="ir.ui.view">
+        <field name="name">Sale Order Lines</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="order_id" string="Order Reference" />
+                <field name="order_partner_id"/>
+                <field name="order_date_order"/>
+                <field name="product_id"/>
+                <field name="product_categ_id" optional="hide"/>
+                <field name="product_uom_qty" string="Ordered Quantity" />
+                <field name="qty_delivered" string="Delivered Quantity" optional="show"/>
+                <field name="qty_to_delivered" optional="hide"/>
+                <field name="qty_invoiced" optional="show"/>
+                <field name="qty_to_invoice" optional="hide"/>
+                <field name="price_unit" widget="monetary"/>
+                <field name="price_total" widget="monetary" optional="hide"/>
+                <field name="expected_invoice_amount" widget="monetary" optional="hide"/>
+                <field name="tax_id" widget="many2many_tags"/>
+                <field name="delivery_status" decoration-success="invoice_status == 'full'" decoration-info="invoice_status == 'started'" decoration-warning="invoice_status == 'partial'" widget="badge" optional="show"/>
+                <field name="invoice_status" decoration-success="invoice_status == 'invoiced'" decoration-info="invoice_status == 'to invoice'" decoration-warning="invoice_status == 'upselling'" widget="badge" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="wg_report_view_sales_order_line_filter_inherit" model="ir.ui.view">
+        <field name="name">wg.sale.view.sales.order.line.filter.inherit</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.view_sales_order_line_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='salesman_id']" position="after">
+                <field name="product_categ_id" operator="child_of"/>
+                <field name="product_uom_qty" string="Ordered Quantity"/>
+                <field name="qty_delivered" string="Delivered Quantity" />
+                <field name="qty_invoiced"/>
+                <field name="price_unit"/>
+                <field name="price_total"/>
+                <field name="qty_to_delivered"/>
+                <field name="qty_to_invoice"/>
+                <field name="expected_invoice_amount"/>
+                <field name="delivery_status"/>
+                <field name="invoice_status"/>
+            </xpath>
+            <xpath expr="//filter[last()]" position="after">
+                <separator/>
+                <filter string="Order date" name="filter_order_date_order" date="order_date_order"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//filter[@name='salesperson']" position="before">
+                <filter string="Customer" name="groupby_order_partner_id" context="{'group_by': 'order_partner_id'}"/>
+            </xpath>
+            <xpath expr="//group/filter[last()]" position="after">
+                <separator/>
+                <filter string="Order date" name="groupby_order_date_order" context="{'group_by': 'order_date_order'}"/>
+                <filter string="Product Category" name="groupby_product_categ_id" context="{'group_by': 'product_categ_id'}"/>
+                <separator/>
+                <filter string="Delivery Status" name="groupby_delivery_status" context="{'group_by': 'delivery_status'}"/>
+                <filter string="Invoice Status" name="groupby_invoice_status" context="{'group_by': 'invoice_status'}"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_report_sale_order_line" model="ir.actions.act_window">
+        <field name="name">Sale Order Line Report</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_report_sale_order_line_tree"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_report_sale_order_line_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_report_sale_order_line_form')})]"/>
+    </record>
+
+    <menuitem id="menu_report_sale_order_lines"
+              name="Sale Order Lines"
+              action="action_report_sale_order_line"
+              parent="sale.sale_order_menu"
+              sequence="21"/>
+
+</odoo>
