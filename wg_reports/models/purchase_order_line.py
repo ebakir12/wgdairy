@@ -18,6 +18,7 @@ class PurchaseOrderLine(models.Model):
     )
     receipt_status = fields.Selection(related="order_id.receipt_status", store=True)
     invoice_status = fields.Selection(related="order_id.invoice_status", store=True)
+    date_order = fields.Datetime(store=True)
 
     @api.depends('qty_received', 'qty_invoiced', 'product_uom_qty', 'state')
     def _compute_qty_to_received(self):
