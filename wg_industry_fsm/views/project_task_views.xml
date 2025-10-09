@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="project_task_view_list_fsm_inherit_wg_industry_fsm" model="ir.ui.view">
+        <field name="name">project.task.view.list.fsm.inherit.wg_industry_fsm</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="industry_fsm.project_task_view_list_fsm"/>
+        <field name="arch" type="xml">
+            <tree position="attributes">
+                <attribute name="default_order">date_end desc,id</attribute>
+            </tree>
+        </field>
+    </record>
+
+    <record id="project_task_action_fsm_no_quick_create_wg_industry_fsm" model="ir.ui.view">
+        <field name="name">project.task.action.fsm.no.quick.create.wg_industry_fsm</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="industry_fsm.project_task_action_fsm_no_quick_create"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_order">date_end desc,id</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_task_view_kanban_fsm_all_wg_industry_fsm" model="ir.ui.view">
+        <field name="name">project.task.view.kanban.fsm.all.wg_industry_fsm</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="industry_fsm.project_task_view_kanban_fsm_all"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_order">date_end desc,id</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_task_map_view_fsm_wg_industry_fsm" model="ir.ui.view">
+        <field name="name">project.task.map.view.fsm.wg_industry_fsm</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="industry_fsm.project_task_map_view_fsm"/>
+        <field name="arch" type="xml">
+            <xpath expr="//map" position="attributes">
+                <attribute name="default_order">date_end desc,id</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
