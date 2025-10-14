@@ -9,10 +9,16 @@
     'sequence': 1,
     'depends': [
         'industry_fsm',
+        'web_map',
     ],
     'data': [
         'views/project_task_views.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'wg_industry_fsm/static/src/**/*',
+        ],
+    },
     'installable': True,
     'application': True,
     'auto_install': False,

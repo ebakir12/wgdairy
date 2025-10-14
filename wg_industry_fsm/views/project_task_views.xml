@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="industry_fsm.project_task_view_list_fsm"/>
         <field name="arch" type="xml">
             <tree position="attributes">
-                <attribute name="default_order">date_end desc,id</attribute>
+                <attribute name="default_order">date_end desc,id desc</attribute>
             </tree>
         </field>
     </record>
@@ -18,7 +18,7 @@
         <field name="inherit_id" ref="industry_fsm.project_task_action_fsm_no_quick_create"/>
         <field name="arch" type="xml">
             <xpath expr="//kanban" position="attributes">
-                <attribute name="default_order">date_end desc,id</attribute>
+                <attribute name="default_order">date_end desc,id desc</attribute>
             </xpath>
         </field>
     </record>
@@ -29,7 +29,7 @@
         <field name="inherit_id" ref="industry_fsm.project_task_view_kanban_fsm_all"/>
         <field name="arch" type="xml">
             <xpath expr="//kanban" position="attributes">
-                <attribute name="default_order">date_end desc,id</attribute>
+                <attribute name="default_order">date_end desc,id desc</attribute>
             </xpath>
         </field>
     </record>
@@ -40,7 +40,7 @@
         <field name="inherit_id" ref="industry_fsm.project_task_map_view_fsm"/>
         <field name="arch" type="xml">
             <xpath expr="//map" position="attributes">
-                <attribute name="default_order">date_end desc,id</attribute>
+                <attribute name="default_order">date_end desc,id desc</attribute>
             </xpath>
         </field>
     </record>
