@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
             <field name="partner_shipping_id" position="attributes">
-                <attribute name="domain">[('id', 'child_of', partner_id), ('type', '=', 'delivery')]</attribute>
+                <attribute name="domain">['|', (('id', '=', partner_id)), '&amp;', ('id', 'child_of', partner_id), ('type', '=', 'delivery')]</attribute>
             </field>
         </field>
     </record>
