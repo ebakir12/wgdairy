@@ -9,25 +9,11 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-info" role="alert"
-                    invisible="state != 'draft' or not customer_deposit_amount or move_type != 'out_invoice'">
+                    invisible="state != 'draft' or customer_deposit_amount &lt;= 0 or move_type != 'out_invoice'">
                     <b><field name="customer_deposit_amount" nolabel="1"/></b> are available in <field name="partner_id" readonly="1" force_save="1" nolabel="1" options="{'no_open': True}"/>'s' deposit account.
                     <b><button type="object" name="action_use_customer_deposit" class="oe_link alert-link p-0">Click here</button></b> to use them.
                 </div>
             </xpath>
-        </field>
-    </record>
-
-    <record id="view_account_payment_search_inherit_wg_account" model="ir.ui.view">
-        <field name="name">view.account.payment.search.inherit.wg_account</field>
-        <field name="model">account.payment</field>
-        <field name="inherit_id" ref="account.view_account_payment_search" />
-        <field name="arch" type="xml">
-            <filter name="inbound_filter" position="attributes">
-                <attribute name="domain">['|', ('is_customer_deposit', '=', True), ('partner_type', '=', 'customer'), ('is_internal_transfer', '=', False)]</attribute>
-            </filter>
-            <filter name="outbound_filter" position="attributes">
-                <attribute name="domain">[('is_customer_deposit', '=', False), ('partner_type', '=', 'supplier'), ('is_internal_transfer', '=', False)]</attribute>
-            </filter>
         </field>
     </record>
 
