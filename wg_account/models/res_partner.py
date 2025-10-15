@@ -21,6 +21,7 @@ class ResPartner(models.Model):
             'context': {
                 'create': False,
                 'delete': False,
+                'search_default_posted': True,
             },
             'target': 'current',
         }

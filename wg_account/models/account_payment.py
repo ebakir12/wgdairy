@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import fields, models
+from odoo import fields, models, _
 
 
 class AccountPayment(models.Model):
@@ -18,3 +18,12 @@ class AccountPayment(models.Model):
             if deposite_lines:
                 deposite_lines.account_id = customer_deposite_account_id
         return super().action_post()
+
+    def _get_aml_default_display_name_list(self):
+        values = super()._get_aml_default_display_name_list()
+        if self.is_customer_deposit:
+            for i, (key, val) in enumerate(values):
+                if key == 'label':
+                    values[i] = (key, _("Customer Deposit"))
+                    break
+        return values

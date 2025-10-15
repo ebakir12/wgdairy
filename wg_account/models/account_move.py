@@ -17,7 +17,7 @@ class AccountMove(models.Model):
             ('partner_id', 'child_of', self.partner_id.ids),
             ('account_id', 'in', self.company_id.account_customer_deposit_id.ids),
         ], ['balance'])
-        return sum([abs(line.get('balance', 0)) for line in move_lines])
+        return sum([line.get('balance', 0) for line in move_lines])
 
     @api.depends("state", "partner_id", "amount_residual")
     def _compute_customer_deposit_amount(self):
@@ -45,7 +45,8 @@ class AccountMove(models.Model):
                         'price_unit': -min(self.amount_residual, self.customer_deposit_amount),
                         'tax_ids': [],
                         'account_id': self.company_id.account_customer_deposit_id.id,
-                        'is_cutsomer_deposite_line': True
+                        'is_cutsomer_deposite_line': True,
+                        'sequence': 100,
                     })]
                 })
         return True
