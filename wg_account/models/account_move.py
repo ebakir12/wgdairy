@@ -14,10 +14,12 @@ class AccountMove(models.Model):
     def _get_customer_deposit_amount(self):
         move_lines = self.env["account.move.line"].search_read([
             ('parent_state', '=', 'posted'),
-            ('partner_id', 'child_of', self.partner_id.ids),
+            '|', ('partner_id', 'child_of', self.partner_id.ids),
+            ('partner_id', 'parent_of', self.partner_id.ids),
             ('account_id', 'in', self.company_id.account_customer_deposit_id.ids),
         ], ['balance'])
-        return sum([line.get('balance', 0) for line in move_lines])
+        balance = sum([line.get('balance', 0) for line in move_lines])
+        return abs(balance) if balance < 0 else 0
 
     @api.depends("state", "partner_id", "amount_residual")
     def _compute_customer_deposit_amount(self):
