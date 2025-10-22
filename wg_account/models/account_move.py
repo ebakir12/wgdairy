@@ -13,11 +13,14 @@ class AccountMove(models.Model):
 
     def _get_customer_deposit_amount(self):
         move_lines = self.env["account.move.line"].search_read([
-            ('parent_state', '=', 'posted'),
-            ('partner_id', 'child_of', self.partner_id.ids),
+            '|', ('parent_state', '=', 'posted'),
+            '&', ('parent_state', '=', 'draft'), ('move_type', '=', 'out_invoice'),
+            '|', ('partner_id', 'child_of', self.partner_id.ids),
+            ('partner_id', 'parent_of', self.partner_id.ids),
             ('account_id', 'in', self.company_id.account_customer_deposit_id.ids),
         ], ['balance'])
-        return sum([line.get('balance', 0) for line in move_lines])
+        balance = sum([line.get('balance', 0) for line in move_lines])
+        return abs(balance) if balance < 0 else 0
 
     @api.depends("state", "partner_id", "amount_residual")
     def _compute_customer_deposit_amount(self):
@@ -32,6 +35,7 @@ class AccountMove(models.Model):
 
     def action_use_customer_deposit(self):
         self.ensure_one()
+        self._compute_customer_deposit_amount()
         if self.amount_residual and self.customer_deposit_amount and self.company_id.account_customer_deposit_id:
             cutsomer_deposite_line = self.invoice_line_ids.filtered(lambda line: line.is_cutsomer_deposite_line)
             if cutsomer_deposite_line:
