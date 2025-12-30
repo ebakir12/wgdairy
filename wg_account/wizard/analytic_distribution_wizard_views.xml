@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_analytic_distribution_wizard" model="ir.ui.view">
+        <field name="name">analytic.distribution.wizard.form</field>
+        <field name="model">analytic.distribution.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Apply Analytic Distribution">
+                <sheet>
+                    <group>
+                        <field name="analytic_distribution" widget="analytic_distribution" required="True"/>
+                        <field name="sale_order_ids" invisible="1" />
+                        <field name="purchase_order_ids" invisible="1" />
+                        <field name="move_ids" invisible="1" />
+                    </group>
+                    <footer>
+                        <button string="Apply" type="object" name="action_apply_distribution" class="btn-primary"/>
+                        <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>
