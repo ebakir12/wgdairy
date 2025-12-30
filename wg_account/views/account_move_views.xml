@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_move_form_inherit_wg_account" model="ir.ui.view">
+        <field name="name">view.move.form.inherit.wg_account</field>
+        <field name="model">account.move</field>
+        <field name="priority" eval="50"/>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info" role="alert"
+                    invisible="state != 'draft' or customer_deposit_amount &lt;= 0 or move_type != 'out_invoice'">
+                    <b><field name="customer_deposit_amount" nolabel="1"/></b> are available in <field name="partner_id" readonly="1" force_save="1" nolabel="1" options="{'no_open': True}"/>'s' deposit account.
+                    <b><button type="object" name="action_use_customer_deposit" class="oe_link alert-link p-0">Click here</button></b> to use them.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
