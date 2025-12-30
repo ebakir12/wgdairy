@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_apply_analytic_distribution_sale" model="ir.actions.server">
+        <field name="name">Apply Analytic Distribution</field>
+        <field name="state">code</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order" />
+        <field name="binding_view_types">form</field>
+        <field name="code">
+if records:
+    action = {
+        "type": "ir.actions.act_window",
+        "res_model": "analytic.distribution.wizard",
+        "view_mode": "form",
+        "target": "new",
+        "context": {
+            "default_sale_order_ids": [(6, 0, records.ids)]
+        },
+    }
+        </field>
+    </record>
+
+    <record id="action_apply_analytic_distribution_purchase" model="ir.actions.server">
+        <field name="name">Apply Analytic Distribution</field>
+        <field name="state">code</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order" />
+        <field name="binding_view_types">form</field>
+        <field name="code">
+if records:
+    action = {
+        "type": "ir.actions.act_window",
+        "res_model": "analytic.distribution.wizard",
+        "view_mode": "form",
+        "target": "new",
+        "context": {
+            "default_purchase_order_ids": [(6, 0, records.ids)]
+        },
+    }
+        </field>
+    </record>
+
+    <record id="action_apply_analytic_distribution_account_move" model="ir.actions.server">
+        <field name="name">Apply Analytic Distribution</field>
+        <field name="state">code</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move" />
+        <field name="binding_view_types">form</field>
+        <field name="code">
+draft_moves = records.filtered(lambda move: move.state == 'draft')
+if draft_moves:
+    action = {
+        "type": "ir.actions.act_window",
+        "res_model": "analytic.distribution.wizard",
+        "view_mode": "form",
+        "target": "new",
+        "context": {
+            "default_move_ids": [(6, 0, draft_moves.ids)]
+        },
+    }
+        </field>
+    </record>
+
+</odoo>

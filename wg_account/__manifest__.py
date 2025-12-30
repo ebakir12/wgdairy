@@ -10,12 +10,17 @@
     'depends': [
         'base',
         'account',
+        'sale',
+        'purchase',
     ],
     'data': [
+        'security/ir.model.access.csv',
+        'data/server_actions.xml',
         'views/res_config_settings_views.xml',
         'views/account_payment_views.xml',
         'views/res_partner_views.xml',
         'views/account_move_views.xml',
+        'wizard/analytic_distribution_wizard_views.xml',
     ],
     'installable': True,
     'application': True,
