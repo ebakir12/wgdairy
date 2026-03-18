@@ -6,5 +6,5 @@ class PurchaseOrder(models.Model):
 
     def button_approve(self, force=False):
         for order in self:
-            order.order_line._validate_analytic_distribution()
+            order.order_line.with_context(validate_analytic=True)._validate_analytic_distribution()
         return super().button_approve(force=force)
