@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_mrp_cost_warning_wizard_form" model="ir.ui.view">
+        <field name="name">mrp.cost.warning.wizard.form</field>
+        <field name="model">mrp.cost.warning.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cost Warning">
+                <sheet>
+                    <h5><field name="message" readonly="1"/></h5>
+                </sheet>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button name="action_cancel" string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
